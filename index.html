@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taste ID 味覺身分證｜亞洲大學美食菜單分析</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            warmCard: '#FFFFFF',
+            warmBorder: '#E9E2D8',
+            brand: '#C83E2B',
+            brandDark: '#A32E1E',
+            brandLight: '#FDF1EE',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1F2937;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.28s ease-out forwards; }
+    .map-pin {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .map-pin:hover, .map-pin.active {
+      transform: translate(-50%, -100%) scale(1.12);
+      z-index: 30;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER NAVIGATION                                                     -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-warmBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0">
+          <i class="fa-solid fa-id-card-clip text-lg"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-lg sm:text-xl tracking-tight text-gray-900 truncate">Taste ID</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[11px] font-bold rounded-full bg-brandLight text-brand border border-brand/20">味覺身分證</span>
+          </div>
+          <p class="text-[11px] text-gray-500 truncate">亞洲大學周邊｜把「能吃程度」變成共通語言</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openAllergenGuideModal()" class="px-3 py-2 rounded-xl text-xs font-bold text-gray-700 bg-cream hover:bg-warmBorder/50 border border-warmBorder transition flex items-center gap-1.5">
+          <i class="fa-solid fa-book-medical text-brand"></i>
+          <span class="hidden sm:inline">11 類過敏原衛教</span>
+        </button>
+        <button onclick="openStaffCardModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-brand hover:bg-brandDark shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-address-card"></i>
+          <span>給店員看</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+    <!-- STEP 1: PERSONAL TASTE PROFILE CARD -->
+    <section class="bg-white rounded-2xl border border-warmBorder shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-6 py-3.5 bg-cream/70 border-b border-warmBorder flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-brand text-white text-xs font-black flex items-center justify-center">1</span>
+          <div>
+            <h2 class="font-bold text-gray-900 text-sm sm:text-base">我的 Taste ID 味覺檔案</h2>
+            <p class="text-[11px] text-gray-500" id="profileSummaryLine">點選參照物設定辣度、甜度上限與過敏原，下方菜單將即時重新分析</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Quick Demo Presets -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-semibold text-gray-400 hidden md:inline">快速範例：</span>
+            <button onclick="applyPreset('ppt')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brandLight text-brand border border-brand/20 hover:bg-brand hover:text-white transition">📄 簡報範例（花生/蝦）</button>
+            <button onclick="applyPreset('lowSugar')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition">🧋 控糖減脂</button>
+            <button onclick="applyPreset('spicyLover')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-600 hover:text-white transition">🌶️ 無辣不歡</button>
+            <button onclick="applyPreset('milkGluten')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-600 hover:text-white transition">🥛 乳製品/麩質敏感</button>
+          </div>
+          <button onclick="toggleProfileSection()" id="toggleProfileBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100 border border-warmBorder transition">
+            <i class="fa-solid fa-chevron-up mr-1"></i>收合
+          </button>
+        </div>
+      </div>
+
+      <div id="profileBody" class="p-4 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Spice & Sweet Reference Scales -->
+          <div class="lg:col-span-6 space-y-4">
+            <!-- Spice Scale -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-pepper-hot text-brand"></i> 辣度承受上限（參照物刻度）
+                </label>
+                <span id="spiceSelectedLabel" class="text-xs font-bold text-brand">Lv.1 韓式泡菜、咖哩飯</span>
+              </div>
+              <div id="spiceScaleContainer" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
+
+            <!-- Sweet Scale -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-mug-hot text-amber-600"></i> 甜度接受上限（手搖飲刻度）
+                </label>
+                <span id="sweetSelectedLabel" class="text-xs font-bold text-amber-700">Lv.1 微糖手搖</span>
+              </div>
+              <div id="sweetScaleContainer" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+
+            <!-- Stomach Sensitivity & Group Dining Mode -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <label class="flex items-center justify-between p-3 rounded-xl border border-warmBorder bg-cream/50 cursor-pointer hover:bg-cream transition">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-shield-heart text-rose-500"></i>
+                  <div>
+                    <div class="text-xs font-bold text-gray-800">腸胃較敏感</div>
+                    <div class="text-[10px] text-gray-500">達到辣度上限時提前提醒減量</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="stomachToggle" onchange="toggleStomachSensitivity(this.checked)" class="w-4 h-4 accent-brand rounded cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl border border-warmBorder bg-cream/50 cursor-pointer hover:bg-cream transition">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-users text-indigo-500"></i>
+                  <div>
+                    <div class="text-xs font-bold text-gray-800">多人聚餐模式</div>
+                    <div class="text-[10px] text-gray-500">同步比對同行同學的忌口</div>
+                  </div>
+                </div>
+                <input type="checkbox" id="groupModeToggle" onchange="toggleGroupMode(this.checked)" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+              </label>
+            </div>
+
+            <!-- Group Companion Panel (Hidden unless enabled) -->
+            <div id="groupCompanionPanel" class="hidden p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5 animate-fade-up">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-group"></i> 同行同學（小美）的限制
+                </span>
+                <span class="text-[10px] font-semibold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-200">共同篩選中</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-indigo-200">
+                  <span class="font-semibold text-gray-600">辣度上限:</span>
+                  <select id="companionSpiceSelect" onchange="updateCompanion()" class="font-bold text-indigo-800 bg-transparent focus:outline-none">
+                    <option value="0" selected>0 不辣</option>
+                    <option value="1">1 泡菜/咖哩</option>
+                    <option value="2">2 辛拉麵</option>
+                    <option value="3">3 火雞麵</option>
+                    <option value="4">4 麻辣鍋大辣</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-indigo-200">
+                  <span class="font-semibold text-gray-600">過敏原:</span>
+                  <select id="companionAllergenSelect" onchange="updateCompanion()" class="font-bold text-indigo-800 bg-transparent focus:outline-none">
+                    <option value="milk" selected>牛奶、羊奶</option>
+                    <option value="shellfish">甲殼類（蝦蟹）</option>
+                    <option value="peanut">花生</option>
+                    <option value="egg">蛋</option>
+                    <option value="sesame">芝麻</option>
+                    <option value="gluten">含麩質穀物</option>
+                    <option value="none">無過敏原</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Taiwan 11 Statutory Allergens -->
+          <div class="lg:col-span-6 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation text-red-600"></i> 台灣法定 11 類食品過敏原（點選勾選）
+              </label>
+              <button onclick="clearAllergens()" class="text-[11px] font-semibold text-gray-500 hover:text-brand transition">清除全部</button>
+            </div>
+            <div id="allergenGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 flex-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 & 3: MAP + RESTAURANT PICKER & MENU ANALYSIS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN: SEARCH + MAP + CURATED AU RESTAURANTS -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- Google Search / Address / URL Auto-Scraper Box -->
+        <div class="bg-white rounded-2xl border border-warmBorder shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-brand text-white text-xs font-black flex items-center justify-center">2</span>
+              <h2 class="font-bold text-gray-900 text-sm">輸入地址／店名，自動抓菜單</h2>
+            </div>
+            <button onclick="openPasteMenuModal()" class="text-[11px] font-bold text-brand hover:underline flex items-center gap-1">
+              <i class="fa-solid fa-paste"></i> 手動貼菜單
+            </button>
+          </div>
+
+          <form onsubmit="handleGoogleSearchSubmit(event)" class="flex gap-2">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+              <input
+                type="text"
+                id="googleSearchInput"
+                placeholder="輸入地址、餐廳名或菜單網址（例：霧峰區林森路762號）"
+                class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-xs sm:text-sm focus:outline-none focus:border-brand focus:bg-white transition"
+              />
+            </div>
+            <button type="submit" id="googleSearchBtn" class="px-4 py-2.5 rounded-xl bg-gray-900 hover:bg-brand text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>抓菜單</span>
+            </button>
+          </form>
+
+          <!-- One-Click Real Wufeng Address Tests -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] text-gray-500 font-semibold">試試看直接輸入霧峰真實地址：</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="quickSearch('台中市霧峰區林森路762號')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-brandLight text-[11px] font-medium text-gray-700 hover:text-brand border border-warmBorder transition">
+                📍 霧峰區林森路762號
+              </button>
+              <button type="button" onclick="quickSearch('台中市霧峰區樹仁路276號')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-brandLight text-[11px] font-medium text-gray-700 hover:text-brand border border-warmBorder transition">
+                📍 霧峰區樹仁路276號
+              </button>
+              <button type="button" onclick="quickSearch('台中市霧峰區樹仁路17號')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-brandLight text-[11px] font-medium text-gray-700 hover:text-brand border border-warmBorder transition">
+                📍 霧峰區樹仁路17號
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DUAL-MODE MAP CARD (Asia University Center) -->
+        <div class="bg-white rounded-2xl border border-warmBorder shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-warmBorder flex items-center justify-between gap-2 bg-cream/50">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-location-dot text-brand"></i>
+              <span class="text-xs font-bold text-gray-900 truncate">亞洲大學周邊美食地圖</span>
+            </div>
+            <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-warmBorder shrink-0">
+              <button onclick="switchMapMode('interactive')" id="mapModeInteractiveBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-gray-900 text-white transition">
+                亞大互動圖
+              </button>
+              <button onclick="switchMapMode('google')" id="mapModeGoogleBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-gray-600 hover:text-gray-900 transition">
+                Google 實景
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode 1: Built-in Crisp Interactive Vector Map of Asia University -->
+          <div id="interactiveMapContainer" class="relative w-full h-[300px] sm:h-[330px] bg-[#EFECE6] overflow-hidden select-none">
+            <!-- Styled SVG Road & Campus Base Layer -->
+            <svg viewBox="0 0 500 340" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+              <!-- Base Land & Park Areas -->
+              <rect width="500" height="340" fill="#EFECE4" />
+              <!-- Asia University Campus Green Zone -->
+              <path d="M235,145 L475,145 L475,320 L235,320 Z" rx="14" fill="#DCEBD3" stroke="#C4DFB6" stroke-width="2" />
+              <!-- Museum Park -->
+              <rect x="248" y="68" width="115" height="62" rx="10" fill="#E3EEDB" stroke="#C9DFBA" stroke-width="1.5" />
+              <!-- Student Dorm / South Liu Residential Blocks -->
+              <rect x="25" y="30" width="165" height="80" rx="8" fill="#E6E1D7" />
+              <rect x="25" y="128" width="165" height="90" rx="8" fill="#E6E1D7" />
+              <rect x="25" y="235" width="165" height="75" rx="8" fill="#E6E1D7" />
+
+              <!-- Main Roads -->
+              <!-- 柳豐路 (Vertical Main Avenue) -->
+              <path d="M215,0 L215,340" stroke="#FFFFFF" stroke-width="18" />
+              <path d="M215,0 L215,340" stroke="#F8D775" stroke-width="10" />
+              <!-- 柳豐六街 (Horizontal Food Street) -->
+              <path d="M0,168 L215,168" stroke="#FFFFFF" stroke-width="12" />
+              <!-- 柳豐二街 -->
+              <path d="M0,115 L215,115" stroke="#FFFFFF" stroke-width="9" />
+              <!-- 柳豐三街 -->
+              <path d="M0,226 L215,226" stroke="#FFFFFF" stroke-width="8" />
+              <!-- 校門入口大道 -->
+              <path d="M215,185 L390,185" stroke="#FFFFFF" stroke-width="10" />
+
+              <!-- Campus Buildings -->
+              <!-- 行政大樓 / 羅馬競技場 -->
+              <ellipse cx="365" cy="185" rx="32" ry="20" fill="#FFFFFF" stroke="#D1C7B7" stroke-width="2" />
+              <text x="365" y="189" text-anchor="middle" font-size="9" font-weight="700" fill="#6B7280">亞洲大學校區</text>
+
+              <!-- 亞大現代美術館 -->
+              <polygon points="275,116 305,78 335,116" fill="#FFFFFF" stroke="#C5BEB2" stroke-width="1.5" />
+              <text x="305" y="126" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6B7280">亞大現代美術館</text>
+
+              <!-- 感恩學院 B1 -->
+              <rect x="285" y="220" width="84" height="32" rx="6" fill="#FFFFFF" stroke="#D1C7B7" stroke-width="1.5" />
+              <text x="327" y="239" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6B7280">感恩學院 B1</text>
+
+              <!-- Street Labels -->
+              <text x="215" y="32" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7C5E10">柳豐路</text>
+              <text x="108" y="171" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6B7280">柳豐六街（亞大美食街）</text>
+              <text x="108" y="118" text-anchor="middle" font-size="8" font-weight="600" fill="#8C8C8C">柳豐二街</text>
+              <text x="108" y="229" text-anchor="middle" font-size="8" font-weight="600" fill="#8C8C8C">柳豐三街</text>
+            </svg>
+
+            <!-- Asia University Center Badge -->
+            <div style="left: 73%; top: 54%;" class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10">
+              <div class="w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow-md animate-pulse"></div>
+            </div>
+
+            <!-- Dynamic Restaurant Pins Container -->
+            <div id="mapPinsLayer" class="absolute inset-0 z-20"></div>
+
+            <!-- Map Legend Overlay -->
+            <div class="absolute bottom-2.5 left-2.5 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-warmBorder shadow-sm text-[10px] text-gray-600 flex items-center gap-2 z-20">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>數字＝你可吃餐點數</span>
+              <span class="text-gray-300">|</span>
+              <span>點圖釘看菜單</span>
+            </div>
+          </div>
+
+          <!-- Mode 2: Real Google Maps Embed -->
+          <div id="googleMapContainer" class="hidden w-full h-[300px] sm:h-[330px] bg-gray-100 relative">
+            <iframe
+              id="googleMapIframe"
+              src="https://maps.google.com/maps?q=亞洲大學+台中市霧峰區柳豐路500號&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- CURATED ASIA UNIVERSITY RESTAURANTS LIST -->
+        <div class="bg-white rounded-2xl border border-warmBorder shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-bold text-gray-900 text-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-store text-brand"></i> 亞大周邊精選店家（4 間）
+            </h3>
+            <div class="flex items-center gap-1">
+              <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-900 text-white transition">全部</button>
+              <button onclick="setCategoryFilter('meal')" data-cat="meal" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cream text-gray-600 hover:bg-warmBorder/50 transition">正餐</button>
+              <button onclick="setCategoryFilter('drink')" data-cat="drink" class="cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cream text-gray-600 hover:bg-warmBorder/50 transition">手搖飲</button>
+            </div>
+          </div>
+          <div id="restaurantListContainer" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: STEP 3 & 4 MENU ANALYSIS RESULT -->
+      <div class="lg:col-span-7">
+        <div class="bg-white rounded-2xl border border-warmBorder shadow-sm overflow-hidden">
+
+          <!-- Loading Progress Overlay (Shown during Google Search / Address Scraping) -->
+          <div id="analysisLoadingState" class="hidden p-8 sm:p-10 text-center space-y-5">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brandLight text-brand flex items-center justify-center text-2xl animate-bounce">
+              <i class="fa-solid fa-magnifying-glass-location"></i>
+            </div>
+            <div>
+              <h3 class="font-black text-gray-900 text-lg" id="loadingTitle">正在定位地址並抓取菜單...</h3>
+              <p class="text-xs text-gray-500 mt-1" id="loadingSubtitle">正在透過 Google 搜尋比對店內原價與過敏原資訊</p>
+            </div>
+            <div class="max-w-md mx-auto grid grid-cols-3 gap-2 text-[11px] font-bold">
+              <div id="loadStep1" class="p-2.5 rounded-xl bg-brandLight text-brand border border-brand/30">1. 定位地址店家</div>
+              <div id="loadStep2" class="p-2.5 rounded-xl bg-gray-100 text-gray-400 border border-gray-200">2. 抓取網站菜單</div>
+              <div id="loadStep3" class="p-2.5 rounded-xl bg-gray-100 text-gray-400 border border-gray-200">3. 過敏與價差分析</div>
+            </div>
+          </div>
+
+          <!-- Active Restaurant Analysis Content -->
+          <div id="analysisContent">
+            <!-- Restaurant Header -->
+            <div class="p-4 sm:p-6 border-b border-warmBorder bg-gradient-to-b from-cream/70 to-white">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brandLight text-brand border border-brand/20" id="activeRestSource">亞大周邊收錄</span>
+                    <span class="text-xs text-gray-500 font-medium" id="activeRestCategory"></span>
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight" id="activeRestName">亞大快餐</h2>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+                    <span><i class="fa-solid fa-location-dot text-brand mr-1"></i><span id="activeRestAddress"></span></span>
+                    <span id="activeRestRatingWrap" class="font-bold text-amber-600"><i class="fa-solid fa-star mr-0.5"></i><span id="activeRestRating"></span></span>
+                  </div>
+                </div>
+                <button onclick="openGoogleMapsExternal()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-gray-700 bg-white border border-warmBorder hover:border-brand hover:text-brand transition flex items-center gap-1.5 shrink-0">
+                  <i class="fa-solid fa-map-location-dot"></i> 在地圖開啟
+                </button>
+              </div>
+
+              <!-- Compatibility Stats Bar -->
+              <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+                <button onclick="setStatusFilter('safe')" id="statSafe" class="status-stat-btn p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-left hover:bg-emerald-50 transition">
+                  <div class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>可以吃
+                  </div>
+                  <div class="text-lg sm:text-xl font-black text-emerald-800 mt-0.5" id="countSafe">0</div>
+                </button>
+                <button onclick="setStatusFilter('caution')" id="statCaution" class="status-stat-btn p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 text-left hover:bg-amber-50 transition">
+                  <div class="text-[11px] font-semibold text-amber-700 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>要小心
+                  </div>
+                  <div class="text-lg sm:text-xl font-black text-amber-800 mt-0.5" id="countCaution">0</div>
+                </button>
+                <button onclick="setStatusFilter('avoid')" id="statAvoid" class="status-stat-btn p-2.5 rounded-xl border border-red-200 bg-red-50/70 text-left hover:bg-red-50 transition">
+                  <div class="text-[11px] font-semibold text-red-700 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-red-600"></span>不能吃
+                  </div>
+                  <div class="text-lg sm:text-xl font-black text-red-800 mt-0.5" id="countAvoid">0</div>
+                </button>
+              </div>
+
+              <!-- Price Source & Discrepancy Analysis Panel -->
+              <div id="priceAnalysisBar" class="mt-3 p-3 rounded-xl border border-warmBorder bg-cream/80 text-xs space-y-2"></div>
+
+              <!-- Filter Pills & Sort -->
+              <div class="mt-4 flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap" id="statusFilterTabs">
+                  <button onclick="setStatusFilter('all')" data-filter="all" class="filter-tab px-3 py-1 rounded-full text-xs font-bold bg-gray-900 text-white transition">全部餐點</button>
+                  <button onclick="setStatusFilter('safe')" data-filter="safe" class="filter-tab px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">🟢 可以吃</button>
+                  <button onclick="setStatusFilter('caution')" data-filter="caution" class="filter-tab px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">🟡 要小心</button>
+                  <button onclick="setStatusFilter('avoid')" data-filter="avoid" class="filter-tab px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">🔴 不能吃</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <select id="sortModeSelect" onchange="setSortMode(this.value)" class="text-[11px] font-semibold bg-white border border-warmBorder text-gray-700 rounded-lg px-2 py-1 focus:outline-none focus:border-brand">
+                    <option value="risk">依風險程度排序</option>
+                    <option value="priceAsc">價格由低到高</option>
+                    <option value="priceDesc">價格由高到低</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Dish Category Sub-Filter Bar (for multi-series menus like 8way / Tea Magic / Chingshin) -->
+              <div id="dishCategoryFilterBar" class="hidden mt-3 pt-3 border-t border-warmBorder/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <!-- Dishes List -->
+            <div id="dishListContainer" class="p-4 sm:p-6 space-y-3 max-h-[760px] overflow-y-auto"></div>
+
+            <!-- Google Grounding Sources & Medical Disclaimer Footer -->
+            <div class="px-4 sm:px-6 py-4 bg-cream/70 border-t border-warmBorder space-y-2">
+              <div id="groundingSourcesBox" class="hidden text-[11px] text-gray-600 space-y-1">
+                <div class="font-bold text-gray-700"><i class="fa-brands fa-google text-brand mr-1"></i>菜單抓取資料來源：</div>
+                <div id="groundingSourcesList" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <p class="text-[11px] text-gray-500 leading-relaxed">
+                <i class="fa-solid fa-circle-info text-brand mr-1"></i>
+                菜單與成分分析整理自店家官網、價目表或公開網路資料，僅供點餐輔助參考；若您有嚴重過敏史（如過敏性休克風險），點餐前請務必再次向店員確認醬料與共用鍋具。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (Staff Card, Allergen Guide, Manual Paste Menu)                -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. Staff Card Modal ("給店員看") -->
+  <div id="staffCardModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-warmBorder animate-fade-up">
+      <div class="bg-brand text-white p-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold opacity-85">TASTE ID 味覺身分證</div>
+          <h3 class="text-xl font-black mt-0.5">您好，這是我的飲食需求</h3>
+        </div>
+        <button onclick="closeModal('staffCardModal')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="staffCardBody" class="p-5 space-y-4"></div>
+      <div class="p-4 bg-cream border-t border-warmBorder flex gap-2">
+        <button onclick="copyStaffNote()" class="flex-1 py-2.5 rounded-xl bg-gray-900 hover:bg-brand text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <i class="fa-regular fa-copy"></i> 複製外送／點餐備註
+        </button>
+        <button onclick="closeModal('staffCardModal')" class="px-4 py-2.5 rounded-xl bg-white border border-warmBorder text-gray-700 text-xs font-bold hover:bg-gray-50 transition">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Allergen Guide Modal (Taiwan 11 Statutory Allergens from PPT) -->
+  <div id="allergenGuideModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-warmBorder animate-fade-up">
+      <div class="p-5 border-b border-warmBorder flex items-center justify-between bg-cream/70">
+        <div>
+          <h3 class="font-black text-gray-900 text-lg">台灣法定 11 類食品過敏原衛教指南</h3>
+          <p class="text-xs text-gray-500">資料來源：衛福部食藥署「食品過敏原標示規定」・整理常見隱藏來源與反應</p>
+        </div>
+        <button onclick="closeModal('allergenGuideModal')" class="w-8 h-8 rounded-full bg-white border border-warmBorder hover:bg-gray-100 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-gray-600"></i>
+        </button>
+      </div>
+      <div id="allergenGuideContent" class="p-5 overflow-y-auto space-y-2.5"></div>
+      <div class="p-4 bg-red-50 border-t border-red-200 text-xs text-red-800 font-medium">
+        <i class="fa-solid fa-kit-medical mr-1"></i>
+        <strong>重度警示：</strong>若出現嘴唇或喉嚨腫脹、呼吸困難、血壓下降、意識不清，可能為過敏性休克，請立刻就醫！本頁為衛教整理，非醫療診斷。
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Manual Paste Menu Modal -->
+  <div id="pasteMenuModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-warmBorder animate-fade-up">
+      <div class="p-5 border-b border-warmBorder flex items-center justify-between bg-cream/70">
+        <h3 class="font-black text-gray-900 text-base">手動貼上任何餐廳菜單立即分析</h3>
+        <button onclick="closeModal('pasteMenuModal')" class="w-8 h-8 rounded-full bg-white border border-warmBorder hover:bg-gray-100 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-gray-600"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">餐廳名稱</label>
+          <input type="text" id="pasteRestName" placeholder="例如：霧峰某家麵店" class="w-full px-3 py-2 rounded-xl border border-warmBorder text-sm focus:outline-none focus:border-brand" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">貼上菜單文字（每行一道菜，可含價格）</label>
+          <textarea id="pasteMenuText" rows="6" placeholder="麻醬麵 55&#10;紅油抄手 65&#10;蝦仁蛋炒飯 95&#10;貢丸湯 35" class="w-full px-3 py-2 rounded-xl border border-warmBorder text-sm focus:outline-none focus:border-brand"></textarea>
+        </div>
+      </div>
+      <div class="p-4 bg-cream border-t border-warmBorder flex justify-end gap-2">
+        <button onclick="closeModal('pasteMenuModal')" class="px-4 py-2 rounded-xl bg-white border border-warmBorder text-xs font-bold text-gray-700">取消</button>
+        <button onclick="submitPastedMenu()" class="px-5 py-2 rounded-xl bg-brand hover:bg-brandDark text-white text-xs font-bold transition">AI 立即分析</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none space-y-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. REFERENCE SCALES & TAIWAN 11 ALLERGENS (From User's PPT)
+    // =========================================================================
+    const SPICE_LEVELS = [
+      { level: 0, short: '不辣', ref: '白飯、清湯', icon: '🍚' },
+      { level: 1, short: '微辣', ref: '韓式泡菜、咖哩飯', icon: '🌶️' },
+      { level: 2, short: '小辣', ref: '辛拉麵、韓式炒年糕', icon: '🌶️🌶️' },
+      { level: 3, short: '中辣', ref: '火雞麵、麻辣燙小辣', icon: '🔥' },
+      { level: 4, short: '大辣', ref: '麻辣鍋大辣', icon: '🔥🔥' }
+    ];
+
+    const SWEET_LEVELS = [
+      { level: 0, short: '無糖', ref: '無糖茶／一般鹹食', icon: '🍵' },
+      { level: 1, short: '微糖', ref: '微糖手搖（2-3分）', icon: '🧋' },
+      { level: 2, short: '半糖', ref: '半糖手搖（5分）', icon: '🥤' },
+      { level: 3, short: '全糖', ref: '全糖手搖／甜點', icon: '🍯' }
+    ];
+
+    const ALLERGENS = [
+      { id: 'shellfish', name: '甲殼類（蝦、蟹）', icon: '🦐', hidden: '蝦仁、蝦醬、XO醬、海鮮湯底、韓式泡菜、沙茶醬', reaction: '成人常見；可能從蕁麻疹惡化到過敏性休克' },
+      { id: 'peanut', name: '花生', icon: '🥜', hidden: '宮保雞丁、沙茶醬、花生粉、涼麵麻醬、花生厚片', reaction: '少量就可能引起嚴重反應，過敏性休克風險較高' },
+      { id: 'nuts', name: '堅果類', icon: '🌰', hidden: '腰果、核桃、杏仁、青醬、堅果麵包', reaction: '和花生相似，可能很嚴重；不同堅果間可能交叉過敏' },
+      { id: 'fish', name: '魚類', icon: '🐟', hidden: '魚丸、魚湯、柴魚高湯、魚露、韓式泡菜', reaction: '皮膚紅癢、腸胃不適，嚴重時呼吸困難' },
+      { id: 'milk', name: '牛奶、羊奶', icon: '🥛', hidden: '奶茶、起司、奶油、濃湯、優多/多多、冰淇淋、布丁', reaction: '起疹子、嘔吐、腹瀉；與乳糖不耐不同' },
+      { id: 'egg', name: '蛋', icon: '🥚', hidden: '蛋糕、美乃滋、炒飯、炸物麵衣、布丁、蛋花湯', reaction: '皮膚紅疹、腸胃不適' },
+      { id: 'sesame', name: '芝麻', icon: '🫘', hidden: '麻醬、芝麻油、香油、燒餅、芝麻奶茶', reaction: '少量也可能引起嚴重反應' },
+      { id: 'gluten', name: '含麩質穀物', icon: '🌾', hidden: '麵條、麵包、鍋貼/水餃皮、醬油、炸物麵衣、麥茶/阿華田', reaction: '小麥過敏會起疹子、呼吸不順；乳糜瀉為長期腹瀉腹脹' },
+      { id: 'soy', name: '大豆', icon: '🫛', hidden: '豆腐、豆漿、味噌、醬油、毛豆、植物肉', reaction: '多為皮膚、腸胃症狀，孩童較常見' },
+      { id: 'mango', name: '芒果', icon: '🥭', hidden: '芒果冰、芒果汁、芒果乾、水果茶', reaction: '嘴邊紅腫發癢（接觸性皮膚炎），也可能全身性反應' },
+      { id: 'sulfite', name: '亞硫酸鹽', icon: '🍇', hidden: '金針、蜜餞、果乾、話梅、葡萄酒', reaction: '氣喘患者較敏感，可能引發喘、呼吸不順' }
+    ];
+
+    // =========================================================================
+    // 2. CURATED ASIA UNIVERSITY RESTAURANTS (4 Selected Stores)
+    // =========================================================================
+    const PRELOADED_RESTAURANTS = [
+      {
+        id: 'au-fastfood',
+        name: '亞大快餐',
+        category: 'meal',
+        categoryLabel: '學生愛店・熱炒便當',
+        address: '臺中市霧峰區南柳里柳豐六街26號',
+        distance: '步行 3 分鐘',
+        rating: '4.5',
+        mapPos: { x: 24, y: 49 },
+        source: '亞大周邊收錄',
+        priceSource: 'official',
+        priceSourceLabel: '店內菜單原價',
+        priceAnalysisNote: '現場內用／外帶標準定價，無外送平台抽成價差。',
+        dishes: [
+          { cat: '經典熱炒', name: '宮保雞丁飯', price: 95, spice: 2, sweet: 0, allergens: ['peanut', 'soy', 'gluten'], note: '經典宮保料理含整顆花生與醬油翻炒' },
+          { cat: '經典熱炒', name: '蝦仁蛋炒飯', price: 90, spice: 0, sweet: 0, allergens: ['shellfish', 'egg', 'soy'], note: '含去殼蝦仁、炒蛋與少許醬油提味' },
+          { cat: '經典熱炒', name: '麻婆豆腐燴飯', price: 85, spice: 2, sweet: 0, allergens: ['soy', 'gluten', 'sesame'], note: '辣豆瓣醬與花椒偏辣，豆腐與醬汁含大豆、香油' },
+          { cat: '經典熱炒', name: '番茄炒蛋飯', price: 80, spice: 0, sweet: 1, allergens: ['egg'], note: '家常清爽口味，微帶番茄酸甜，僅含蛋類' },
+          { cat: '學生便當', name: '香酥雞腿飯', price: 105, spice: 0, sweet: 0, allergens: ['gluten', 'soy'], note: '炸雞腿外皮裹麵粉麵衣，醃料含醬油' },
+          { cat: '學生便當', name: '沙茶牛肉燴飯', price: 100, spice: 1, sweet: 0, allergens: ['shellfish', 'fish', 'peanut', 'soy', 'sesame'], note: '台式沙茶醬常隱藏扁魚、蝦皮、花生粉與芝麻' },
+          { cat: '學生便當', name: '蔥爆豬肉飯', price: 90, spice: 0, sweet: 0, allergens: ['soy'], note: '醬油蔥段爆炒，不辣下飯' },
+          { cat: '學生便當', name: '滑蛋蝦仁燴飯', price: 95, spice: 0, sweet: 0, allergens: ['shellfish', 'egg'], note: '勾芡滑蛋搭配蝦仁，清淡不辣' },
+          { cat: '湯品', name: '紫菜蛋花湯', price: 30, spice: 0, sweet: 0, allergens: ['egg', 'sesame'], note: '起鍋會淋少許香油（芝麻油）' },
+          { cat: '湯品', name: '味噌豆腐湯', price: 30, spice: 0, sweet: 0, allergens: ['soy', 'fish'], note: '味噌屬大豆發酵，湯底含柴魚高湯' }
+        ]
+      },
+      {
+        id: 'bafang-au',
+        name: '八方雲集 亞洲大學店',
+        category: 'meal',
+        categoryLabel: '校內感恩學院 B1・官網完整菜單',
+        address: '臺中市霧峰區柳豐路500號（感恩學院B1）',
+        distance: '校內步行 1 分鐘',
+        rating: '4.6',
+        mapPos: { x: 64, y: 63 },
+        source: '官網完整菜單（8way.com.tw）',
+        priceSource: 'official',
+        priceSourceLabel: '官網標準店內價',
+        priceAnalysisNote: '同步自八方雲集官方網站定價（若改用 Uber Eats 點購，單品通常貴約 15%～25%）。',
+        dishes: [
+          // 鍋貼
+          { cat: '鍋貼', name: '招牌鍋貼（單顆）', price: 7, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '麵皮含麩質，豬肉高麗菜餡含醬油與香油' },
+          { cat: '鍋貼', name: '韭菜鍋貼（單顆）', price: 7, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '麵皮含麩質，韭菜豬肉餡含香油' },
+          { cat: '鍋貼', name: '韓式辣味鍋貼（單顆）', price: 7, spice: 1, sweet: 0, allergens: ['gluten', 'soy', 'shellfish', 'fish'], note: '韓式泡菜調味微辣，泡菜常含蝦醬與魚露' },
+          { cat: '鍋貼', name: '咖哩雞肉鍋貼（單顆）', price: 7, spice: 1, sweet: 0, allergens: ['gluten', 'soy'], note: '溫和咖哩微辣，麵皮含小麥麩質' },
+          { cat: '鍋貼', name: '玉米鍋貼（單顆）', price: 7, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '香甜玉米粒搭豬肉，麵皮含麩質' },
+          { cat: '鍋貼', name: '新蔬食鍋貼（單顆）', price: 7.5, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '使用植物肉（大豆蛋白）與高麗菜' },
+          // 水餃
+          { cat: '水餃', name: '招牌水餃（單顆）', price: 7, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '水餃皮含小麥麩質，內餡含醬油與香油' },
+          { cat: '水餃', name: '韭菜水餃（單顆）', price: 7, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '水餃皮含麩質，韭菜豬肉餡' },
+          { cat: '水餃', name: '韓式辣味水餃（單顆）', price: 7, spice: 1, sweet: 0, allergens: ['gluten', 'soy', 'shellfish', 'fish'], note: '韓式泡菜微辣，含蝦醬與魚露成分' },
+          { cat: '水餃', name: '咖哩雞肉水餃（單顆）', price: 7, spice: 1, sweet: 0, allergens: ['gluten', 'soy'], note: '微辣咖哩雞肉餡，水餃皮含麩質' },
+          { cat: '水餃', name: '玉米水餃（單顆）', price: 7, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '不辣清爽，水餃皮含麩質' },
+          { cat: '水餃', name: '鮮蝦水餃（單顆）', price: 11, spice: 0, sweet: 0, allergens: ['shellfish', 'gluten', 'soy', 'sesame'], note: '包入整隻白蝦仁，甲殼類過敏者請避開' },
+          { cat: '水餃', name: '新蔬食水餃（單顆）', price: 7.5, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '植物肉含大豆成分，皮含麩質' },
+          // 乾麵
+          { cat: '乾麵', name: '招牌乾麵', price: 45, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '白麵含麩質，搭配醬油與油蔥香油' },
+          { cat: '乾麵', name: '古早味乾麵', price: 45, spice: 0, sweet: 0, allergens: ['gluten', 'soy'], note: '古早味油蔥醬汁含醬油，麵條含麩質' },
+          { cat: '乾麵', name: '紹辣乾麵', price: 55, spice: 2, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '特調椒麻辣醬約辛拉麵辣度，含香油與大豆' },
+          { cat: '乾麵', name: '麻醬乾麵', price: 55, spice: 0, sweet: 0, allergens: ['sesame', 'peanut', 'gluten', 'soy'], note: '濃郁芝麻醬常混合花生醬提香，芝麻與花生過敏者避開' },
+          // 湯麵
+          { cat: '湯麵', name: '酸辣湯麵', price: 75, spice: 1, sweet: 0, allergens: ['gluten', 'egg', 'soy', 'sesame'], note: '黑胡椒微辣，含蛋花、豆腐、香油與麵條' },
+          { cat: '湯麵', name: '玉米濃湯麵', price: 75, spice: 0, sweet: 1, allergens: ['gluten', 'milk', 'egg'], note: '濃湯含奶製品與蛋花，麵條含麩質' },
+          { cat: '湯麵', name: '榨菜肉絲麵', price: 75, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '清爽湯麵，含麵條與少許香油' },
+          { cat: '湯麵', name: '珍珠餛飩麵', price: 85, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '餛飩皮與麵條皆含小麥麩質' },
+          { cat: '湯麵', name: '菜肉大餛飩麵', price: 95, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '大餛飩與麵條含麩質，湯底滴香油' },
+          { cat: '湯麵', name: '鮮蝦大餛飩麵', price: 115, spice: 0, sweet: 0, allergens: ['shellfish', 'gluten', 'soy', 'sesame'], note: '大餛飩內包鮮蝦仁，甲殼類過敏勿點' },
+          { cat: '湯麵', name: '韓式辣味湯麵', price: 95, spice: 2, sweet: 0, allergens: ['gluten', 'shellfish', 'fish', 'soy'], note: '泡菜湯頭偏辣，含蝦醬、魚露與麵條' },
+          { cat: '湯麵', name: '紹辣珍珠餛飩麵', price: 95, spice: 2, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '香辣湯頭約小辣等級，含麩質與香油' },
+          // 牛肉系列
+          { cat: '牛肉系列', name: '紅燒牛肉麵', price: 175, spice: 1, sweet: 0, allergens: ['gluten', 'soy'], note: '豆瓣紅燒湯頭微辣，含醬油與麵條' },
+          { cat: '牛肉系列', name: '清燉牛肉麵', price: 175, spice: 0, sweet: 0, allergens: ['gluten'], note: '清燉牛骨湯不辣，麵條含麩質' },
+          { cat: '牛肉系列', name: '麻辣牛肉麵', price: 185, spice: 3, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '麻辣湯頭接近火雞麵辣度，腸胃敏感者小心' },
+          { cat: '牛肉系列', name: '紅燒牛肉湯餃（8顆）', price: 145, spice: 1, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '紅燒微辣湯頭配水餃，含麩質與大豆' },
+          { cat: '牛肉系列', name: '清燉牛肉湯餃（8顆）', price: 145, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '清燉不辣，水餃含麩質與香油' },
+          { cat: '牛肉系列', name: '紅燒牛肉冬粉', price: 175, spice: 1, sweet: 0, allergens: ['soy'], note: '冬粉本身不含小麥麩質，湯頭含豆瓣醬油' },
+          { cat: '牛肉系列', name: '清燉牛肉湯（無麵）', price: 145, spice: 0, sweet: 0, allergens: [], note: '純清燉牛肉與蘿蔔湯，無常見11類過敏原' },
+          // 鮮雞湯系列
+          { cat: '鮮雞湯', name: '剝皮辣椒雞湯', price: 95, spice: 1, sweet: 0, allergens: ['soy'], note: '剝皮辣椒微辣回甘，醃漬醬汁含醬油' },
+          { cat: '鮮雞湯', name: '蒜頭雞湯', price: 95, spice: 0, sweet: 0, allergens: [], note: '溫潤蒜頭燉雞湯，不辣且無常見過敏原' },
+          { cat: '鮮雞湯', name: '香菇雞湯', price: 95, spice: 0, sweet: 0, allergens: [], note: '清爽香菇雞湯，適合過敏族群與清淡飲食' },
+          { cat: '鮮雞湯', name: '剝皮辣椒雞湯麵', price: 120, spice: 1, sweet: 0, allergens: ['gluten', 'soy'], note: '微辣雞湯搭配麵條（含麩質）' },
+          // 湯品 & 湯餃
+          { cat: '湯品', name: '酸辣湯', price: 35, spice: 1, sweet: 0, allergens: ['egg', 'soy', 'sesame', 'gluten'], note: '含蛋花、豆腐、烏醋與太白粉勾芡' },
+          { cat: '湯品', name: '玉米濃湯', price: 35, spice: 0, sweet: 1, allergens: ['milk', 'egg', 'gluten'], note: '含乳製品奶油與蛋花，微甜' },
+          { cat: '湯品', name: '旗魚花枝丸湯', price: 45, spice: 0, sweet: 0, allergens: ['fish', 'sesame'], note: '旗魚漿屬於魚類過敏原，湯面含香油' },
+          { cat: '湯品', name: '蘿蔔排骨湯', price: 45, spice: 0, sweet: 0, allergens: [], note: '清甜大骨蘿蔔湯，不辣且無常見過敏原' },
+          { cat: '湯品', name: '貢丸湯', price: 35, spice: 0, sweet: 0, allergens: ['soy', 'sesame'], note: '清湯配豬肉貢丸與芹菜香油' },
+          { cat: '湯餃', name: '酸辣湯餃（8顆）', price: 90, spice: 1, sweet: 0, allergens: ['gluten', 'egg', 'soy', 'sesame'], note: '酸辣湯底搭水餃，微辣含蛋與麩質' },
+          { cat: '湯餃', name: '玉米濃湯餃（8顆）', price: 90, spice: 0, sweet: 1, allergens: ['gluten', 'milk', 'egg', 'soy'], note: '奶香玉米濃湯配水餃，含奶蛋麩質' },
+          // 抄手
+          { cat: '抄手', name: '紅油菜肉抄手', price: 75, spice: 2, sweet: 0, allergens: ['gluten', 'soy', 'sesame'], note: '特調紅油約辛拉麵辣度，含芝麻香油與麵皮' },
+          { cat: '抄手', name: '和風菜肉抄手', price: 75, spice: 0, sweet: 0, allergens: ['gluten', 'soy', 'fish'], note: '和風醬汁含柴魚（魚類）與醬油' },
+          { cat: '抄手', name: '紅油鮮蝦抄手', price: 95, spice: 2, sweet: 0, allergens: ['shellfish', 'gluten', 'soy', 'sesame'], note: '含整隻蝦仁且拌紅油辣醬' },
+          { cat: '抄手', name: '和風鮮蝦抄手', price: 95, spice: 0, sweet: 0, allergens: ['shellfish', 'gluten', 'soy', 'fish'], note: '含鮮蝦仁與柴魚和風醬' },
+          // 小菜
+          { cat: '小菜', name: '燙青菜', price: 40, spice: 0, sweet: 0, allergens: ['soy'], note: '淋少許醬油膏（可請店員不加醬）' },
+          { cat: '小菜', name: '韓式泡菜', price: 35, spice: 1, sweet: 0, allergens: ['shellfish', 'fish'], note: '道地韓式泡菜發酵含蝦醬與魚露' },
+          { cat: '小菜', name: '黃金豆腐', price: 35, spice: 0, sweet: 0, allergens: ['soy', 'gluten'], note: '油炸豆腐屬大豆製品，沾醬含醬油' },
+          { cat: '小菜', name: '皮蛋豆腐', price: 40, spice: 0, sweet: 0, allergens: ['soy', 'egg', 'fish'], note: '含豆腐（大豆）、皮蛋（蛋）與柴魚片（魚）' },
+          { cat: '小菜', name: '薄鹽毛豆', price: 35, spice: 0, sweet: 0, allergens: ['soy'], note: '毛豆即未成熟大豆，大豆過敏者請留意' },
+          { cat: '小菜', name: '家常小菜（海帶絲/干絲）', price: 35, spice: 0, sweet: 0, allergens: ['soy', 'sesame'], note: '拌入香油與豆干絲（大豆）' },
+          { cat: '小菜', name: '燉蘿蔔', price: 35, spice: 0, sweet: 0, allergens: ['soy'], note: '滷汁含少量醬油，清甜不辣' },
+          // 飲品
+          { cat: '飲品', name: '無糖豆漿', price: 22, spice: 0, sweet: 0, allergens: ['soy'], note: '非基改黃豆現磨，無糖適合控糖，但大豆過敏避開' },
+          { cat: '飲品', name: '微糖豆漿', price: 22, spice: 0, sweet: 1, allergens: ['soy'], note: '微糖黃豆漿，含大豆' },
+          { cat: '飲品', name: '黑豆漿', price: 22, spice: 0, sweet: 1, allergens: ['soy'], note: '黑豆屬大豆類，微甜順口' },
+          { cat: '飲品', name: '真傳紅茶', price: 25, spice: 0, sweet: 2, allergens: [], note: '古早味紅茶固定甜度約半糖，無常見過敏原' },
+          { cat: '飲品', name: '寒天真傳紅茶', price: 35, spice: 0, sweet: 2, allergens: [], note: '加寒天晶球，約半糖甜度' }
+        ]
+      },
+      {
+        id: 'tea-magic-au',
+        name: '茶の魔手 霧峰亞大店',
+        category: 'drink',
+        categoryLabel: '人氣手搖飲・官網中南部完整菜單',
+        address: '臺中市霧峰區南柳里柳豐路496號',
+        distance: '校門口 2 分鐘',
+        rating: '4.1',
+        mapPos: { x: 43, y: 44 },
+        source: '官網價目表（teamagichand.com.tw）',
+        priceSource: 'official',
+        priceSourceLabel: '官網中南部店內價',
+        priceAnalysisNote: '採用茶の魔手官網中南部區域定價，無外送平台加價誤差。',
+        dishes: [
+          // 台灣茗茶
+          { cat: '台灣茗茶', name: '山楂烏龍', price: '30/35', spice: 0, sweet: 2, allergens: [], note: '招牌人氣！建議點微糖或無糖，全糖偏甜' },
+          { cat: '台灣茗茶', name: '台灣青茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '純茶可調無糖，清爽無過敏原' },
+          { cat: '台灣茗茶', name: '台灣烏龍', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '烘焙純烏龍，可點無糖' },
+          { cat: '台灣茗茶', name: '台灣綠茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '茉香綠茶，可選無糖' },
+          { cat: '台灣茗茶', name: '伯爵紅茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '佛手柑香氣紅茶，可調無糖' },
+          { cat: '台灣茗茶', name: '陳年普洱', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '溫潤普洱茶，無糖解膩' },
+          { cat: '台灣茗茶', name: '藍莓凍奶茶', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '含奶精與藍莓凍，甜度偏高' },
+          // 經典風味 & 奶茶
+          { cat: '經典風味', name: '招牌奶茶', price: '40/50', spice: 0, sweet: 2, allergens: ['milk'], note: '奶精調製（含乳成分），茶魔標準半糖偏甜建議微糖' },
+          { cat: '經典風味', name: '珍珠奶茶', price: '45/55', spice: 0, sweet: 3, allergens: ['milk'], note: '黑糖珍珠本身帶甜加上奶茶，整體糖分較高' },
+          { cat: '經典風味', name: '布丁奶茶', price: '50/60', spice: 0, sweet: 3, allergens: ['milk', 'egg'], note: '布丁含蛋與奶製品，屬於高糖飲品' },
+          { cat: '經典風味', name: '仙草凍奶茶', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '含乳成分奶精，仙草微甜' },
+          { cat: '經典風味', name: '豆漿紅茶', price: '35/45', spice: 0, sweet: 1, allergens: ['soy'], note: '無奶精改用豆漿，大豆過敏者請避開' },
+          { cat: '經典風味', name: '冬瓜豆漿', price: '40/50', spice: 0, sweet: 2, allergens: ['soy'], note: '冬瓜磚甜度固定偏甜，含大豆' },
+          // 魔力麥麥
+          { cat: '魔力麥麥', name: '大麥紅茶', price: '25/30', spice: 0, sweet: 0, allergens: ['gluten'], note: '烘焙大麥含麩質，麩質過敏者請留意' },
+          { cat: '魔力麥麥', name: '大麥鮮奶茶', price: '50/60', spice: 0, sweet: 1, allergens: ['gluten', 'milk'], note: '大麥（麩質）加鮮奶' },
+          { cat: '魔力麥麥', name: '阿華田', price: '45/55', spice: 0, sweet: 3, allergens: ['gluten', 'milk'], note: '麥芽可可粉含大麥麩質與乳粉，甜度較高' },
+          // 新鮮現榨 & 冰菓
+          { cat: '新鮮現榨', name: '青梅綠茶', price: '35/45', spice: 0, sweet: 2, allergens: ['sulfite'], note: '醃漬話梅／梅汁可能含微量亞硫酸鹽' },
+          { cat: '新鮮現榨', name: '翡翠檸檬', price: '45/55', spice: 0, sweet: 2, allergens: [], note: '新鮮檸檬汁搭綠茶，酸甜開胃' },
+          { cat: '新鮮現榨', name: '香芒格格（芒果冰沙）', price: '65', spice: 0, sweet: 3, allergens: ['mango'], note: '含新鮮芒果果泥，芒果過敏者絕對避開；糖冰固定' },
+          { cat: '新鮮現榨', name: '百香綠茶', price: '40/50', spice: 0, sweet: 2, allergens: [], note: '百香果醬微酸甜，建議微糖' },
+          { cat: '新鮮現榨', name: '超級益多綠', price: '45/55', spice: 0, sweet: 3, allergens: ['milk'], note: '發酵乳（多多）含乳成分且糖分固定偏高' },
+          // 頂級生乳拿鐵
+          { cat: '頂級生乳拿鐵', name: '紅茶拿鐵', price: '50/60', spice: 0, sweet: 1, allergens: ['milk'], note: '使用鮮奶取代奶精，牛奶過敏者避開' },
+          { cat: '頂級生乳拿鐵', name: '烏龍拿鐵', price: '50/60', spice: 0, sweet: 1, allergens: ['milk'], note: '烏龍茶搭鮮奶，可調無糖或微糖' },
+          { cat: '頂級生乳拿鐵', name: '珍珠紅茶拿鐵', price: '55/65', spice: 0, sweet: 2, allergens: ['milk'], note: '鮮奶加蜜漬珍珠' },
+          { cat: '頂級生乳拿鐵', name: '白玉珍珠拿鐵', price: '55/65', spice: 0, sweet: 2, allergens: ['milk'], note: '鮮奶搭配蜂蜜白玉珍珠' },
+          // 咖啡系列
+          { cat: '咖啡系列', name: '美式咖啡', price: '45/55', spice: 0, sweet: 0, allergens: [], note: '純黑咖啡無糖無奶' },
+          { cat: '咖啡系列', name: '拿鐵咖啡', price: '55/65', spice: 0, sweet: 0, allergens: ['milk'], note: '濃縮咖啡加鮮奶' },
+          // 點心厚片
+          { cat: '點心厚片', name: '花生厚片', price: 35, spice: 0, sweet: 2, allergens: ['peanut', 'gluten', 'milk'], note: '濃郁花生醬配吐司，花生與麩質過敏者勿點' },
+          { cat: '點心厚片', name: '奶酥厚片', price: 35, spice: 0, sweet: 3, allergens: ['milk', 'gluten', 'egg'], note: '含奶油乳粉、小麥吐司與蛋，熱量與甜度高' },
+          { cat: '點心厚片', name: '巧克力厚片', price: 35, spice: 0, sweet: 3, allergens: ['gluten', 'milk', 'soy'], note: '巧克力抹醬含大豆卵磷脂與乳成分' },
+          { cat: '點心厚片', name: '香蒜厚片', price: 35, spice: 0, sweet: 0, allergens: ['gluten', 'milk'], note: '鹹味蒜香奶油抹醬配厚片吐司' }
+        ]
+      },
+      {
+        id: 'chingshin-au',
+        name: '清心福全 霧峰亞大店',
+        category: 'drink',
+        categoryLabel: '手搖飲料專賣・完整 13 系列價目表',
+        address: '臺中市霧峰區南柳里柳豐路458號',
+        distance: '步行 3 分鐘',
+        rating: '4.2',
+        mapPos: { x: 47, y: 29 },
+        source: '門市完整價目表（2025/08 B版）',
+        priceSource: 'official',
+        priceSourceLabel: '門市現場價目表原價',
+        priceAnalysisNote: '依據門市實體價目表（2025/08 B版）登錄，本店使用台灣國產瑞穗／崙背鮮乳。',
+        dishes: [
+          // 茗品系列
+          { cat: '茗品系列', name: '烏龍綠茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '招牌純茶，可選無糖（0分）至少糖（8分）' },
+          { cat: '茗品系列', name: '特級綠茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '清香綠茶，無常見過敏原' },
+          { cat: '茗品系列', name: '錫蘭紅茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '醇厚錫蘭紅茶，可選無糖' },
+          { cat: '茗品系列', name: '極品菁茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '清雅高山菁茶，可調無糖' },
+          { cat: '茗品系列', name: '原鄉四季', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '四季春茶，無糖回甘' },
+          { cat: '茗品系列', name: '特選普洱', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '陳香普洱茶，可點無糖' },
+          { cat: '茗品系列', name: '嚴選高山茶', price: '25/30', spice: 0, sweet: 0, allergens: [], note: '清爽高山茶，無過敏原' },
+          // 優多系列
+          { cat: '優多系列', name: '紅心芭樂優多 (L)', price: 70, spice: 0, sweet: 2, allergens: ['milk'], note: '優多（發酵乳）含乳成分，自帶酸甜糖分' },
+          { cat: '優多系列', name: '優多莓莓（草莓優多紅茶）(L)', price: 85, spice: 0, sweet: 3, allergens: ['milk'], note: '草莓果醬與優多，甜度較高且含乳成分' },
+          { cat: '優多系列', name: '優多百香果綠茶 (L)', price: 60, spice: 0, sweet: 2, allergens: ['milk'], note: '含優多乳成分與百香果汁' },
+          { cat: '優多系列', name: '優多檸檬 (L)', price: 65, spice: 0, sweet: 2, allergens: ['milk'], note: '檸檬搭發酵乳，含乳成分' },
+          { cat: '優多系列', name: '優多綠茶 (L)', price: 50, spice: 0, sweet: 2, allergens: ['milk'], note: '人氣招牌多多綠，含乳成分' },
+          { cat: '優多系列', name: '蘆薈優多綠茶 (L)', price: 65, spice: 0, sweet: 2, allergens: ['milk'], note: '含乳成分；⚠️ 蘆薈不建議經期婦女、孕婦、孩童或消化道敏感者食用' },
+          // 冬瓜/百香果系列
+          { cat: '冬瓜/百香果', name: '冬瓜茶 (L)', price: 35, spice: 0, sweet: 3, allergens: [], note: '冬瓜露本身甜度固定偏高，控糖者建議減量' },
+          { cat: '冬瓜/百香果', name: '冬瓜菁茶 (L)', price: 45, spice: 0, sweet: 2, allergens: [], note: '以無糖菁茶平衡冬瓜甜度' },
+          { cat: '冬瓜/百香果', name: '冬瓜檸檬 (L)', price: 55, spice: 0, sweet: 2, allergens: [], note: '冬瓜搭檸檬汁，酸甜偏甜' },
+          { cat: '冬瓜/百香果', name: '百香果綠茶 (L)', price: 55, spice: 0, sweet: 2, allergens: [], note: '酸甜百香果綠茶' },
+          { cat: '冬瓜/百香果', name: '雙Q百香果綠茶 (L)', price: 65, spice: 0, sweet: 3, allergens: [], note: '含珍珠與椰果雙配料，糖分較高' },
+          // 冬季熱飲系列
+          { cat: '冬季熱飲', name: '桂圓茶', price: '40/50', spice: 0, sweet: 2, allergens: [], note: '溫熱桂圓茶，自帶果乾甜度' },
+          { cat: '冬季熱飲', name: '桂圓鮮奶茶', price: '60/75', spice: 0, sweet: 2, allergens: ['milk'], note: '使用國產鮮乳加桂圓' },
+          { cat: '冬季熱飲', name: '薑薑好茶', price: '40/50', spice: 1, sweet: 1, allergens: [], note: '老薑熬煮帶微辛辣感，暖胃去寒' },
+          { cat: '冬季熱飲', name: '薑薑奶茶', price: '50/65', spice: 1, sweet: 2, allergens: ['milk'], note: '微辛薑汁搭奶茶，含乳成分' },
+          // 奶茶系列
+          { cat: '奶茶系列', name: '茶凍奶綠 (L)', price: 60, spice: 0, sweet: 2, allergens: ['milk'], note: '茉綠茶凍加奶綠，含奶精乳成分' },
+          { cat: '奶茶系列', name: '珍珠/粉圓奶茶', price: '45/55', spice: 0, sweet: 3, allergens: ['milk'], note: '含奶精乳成分與蜜漬珍珠，整體甜度高' },
+          { cat: '奶茶系列', name: '錫蘭奶紅', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '經典奶精紅茶，牛奶過敏者留意' },
+          { cat: '奶茶系列', name: '烏龍奶茶', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '烏龍茶搭奶精' },
+          { cat: '奶茶系列', name: '特級奶綠', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '綠茶搭奶精' },
+          { cat: '奶茶系列', name: '仙草凍奶茶', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '滑嫩仙草凍加奶茶' },
+          { cat: '奶茶系列', name: '椰果奶茶', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '含奶精與甜椰果' },
+          { cat: '奶茶系列', name: '布丁奶茶', price: '50/60', spice: 0, sweet: 3, allergens: ['milk', 'egg'], note: '整顆布丁含蛋與奶成分，甜度偏高' },
+          { cat: '奶茶系列', name: '咖啡凍奶茶', price: '45/55', spice: 0, sweet: 2, allergens: ['milk'], note: '咖啡凍含微量咖啡因，奶茶含乳成分' },
+          { cat: '奶茶系列', name: '蜂蜜奶茶', price: '50/65', spice: 0, sweet: 2, allergens: ['milk'], note: '龍眼蜜搭奶茶，含乳成分' },
+          { cat: '奶茶系列', name: '芝麻奶茶 (L)', price: 65, spice: 0, sweet: 2, allergens: ['sesame', 'milk'], note: '含濃郁黑芝麻與奶茶，芝麻與牛奶過敏者避開' },
+          { cat: '奶茶系列', name: '琥珀黑糖奶茶', price: '50/60', spice: 0, sweet: 3, allergens: ['milk'], note: '黑糖糖漿甜度較高，含乳成分' },
+          // 特調系列
+          { cat: '特調系列', name: '妃嚐美荔（蘆薈荔枝紅茶）(L)', price: 75, spice: 0, sweet: 2, allergens: [], note: '⚠️ 含蘆薈，不建議經期婦女、孕婦、孩童或消化道疾病患者食用' },
+          { cat: '特調系列', name: '荔枝紅茶 (L)', price: 60, spice: 0, sweet: 2, allergens: [], note: '香甜荔枝果露搭紅茶' },
+          { cat: '特調系列', name: '梅子綠茶', price: '35/45', spice: 0, sweet: 2, allergens: ['sulfite'], note: '醃漬梅子可能含微量亞硫酸鹽' },
+          { cat: '特調系列', name: '蜂蜜烏龍/綠茶', price: '45/55', spice: 0, sweet: 1, allergens: [], note: '純蜂蜜調味，清新順口' },
+          { cat: '特調系列', name: '濃情巧克力', price: '40/50', spice: 0, sweet: 3, allergens: ['milk', 'soy'], note: '巧克力粉常含乳粉與大豆卵磷脂' },
+          { cat: '特調系列', name: '頂級可可', price: '50/60', spice: 0, sweet: 2, allergens: ['milk', 'soy'], note: '濃郁可可飲，含乳成分' },
+          { cat: '特調系列', name: '蜜茶', price: '30/40', spice: 0, sweet: 2, allergens: [], note: '純蜂蜜水，無咖啡因' },
+          { cat: '特調系列', name: '情人茶', price: '45/55', spice: 0, sweet: 2, allergens: [], note: '微酸甜果香特調' },
+          { cat: '特調系列', name: '咖啡奶茶', price: '40/50', spice: 0, sweet: 2, allergens: ['milk'], note: '咖啡搭奶茶，含乳成分' },
+          { cat: '特調系列', name: 'Red Bull 紅牛能量紅茶 (L)', price: 80, spice: 0, sweet: 2, allergens: [], note: '⚠️ 能量飲料不建議孩童及對咖啡因不適者飲用' },
+          { cat: '特調系列', name: 'Red Bull 紅牛能量藍莓蜜 (L)', price: 80, spice: 0, sweet: 3, allergens: [], note: '⚠️ 含能量飲料與藍莓蜜，不建議咖啡因不適者飲用' },
+          { cat: '特調系列', name: 'Red Bull 巨峰葡萄能量優多 (L)', price: 80, spice: 0, sweet: 3, allergens: ['milk'], note: '含優多乳成分；⚠️ 能量飲料不建議孩童及咖啡因不適者飲用' },
+          { cat: '特調系列', name: 'Red Bull 巨峰葡萄能量果醋 (L)', price: 80, spice: 0, sweet: 2, allergens: [], note: '⚠️ 能量飲料不建議孩童及咖啡因不適者飲用' },
+          // 鮮奶/拿鐵系列
+          { cat: '鮮奶/拿鐵', name: '粉戀莓莓（綠茶凍草莓鮮奶紅茶）(L)', price: 85, spice: 0, sweet: 3, allergens: ['milk'], note: '瑞穗/崙背鮮乳加草莓醬與綠茶凍' },
+          { cat: '鮮奶/拿鐵', name: '茉綠茶凍拿鐵 (L)', price: 70, spice: 0, sweet: 2, allergens: ['milk'], note: '含綠茶凍與國產鮮乳' },
+          { cat: '鮮奶/拿鐵', name: '雙凍拿鐵（綠茶凍仙草凍鮮奶綠茶）(L)', price: 75, spice: 0, sweet: 2, allergens: ['milk'], note: '雙凍配料搭國產鮮乳' },
+          { cat: '鮮奶/拿鐵', name: '鮮奶茶（含紅茶）', price: '50/65', spice: 0, sweet: 1, allergens: ['milk'], note: '國產鮮乳調配，可點微糖或無糖' },
+          { cat: '鮮奶/拿鐵', name: '珍珠/粉圓鮮奶茶', price: '50/65', spice: 0, sweet: 2, allergens: ['milk'], note: '鮮乳加蜜漬珍珠' },
+          { cat: '鮮奶/拿鐵', name: '【隱藏版】珍珠蜂蜜鮮奶普洱', price: '55/75', spice: 0, sweet: 2, allergens: ['milk'], note: '人氣隱藏版！鮮乳搭龍眼蜜、普洱與珍珠' },
+          { cat: '鮮奶/拿鐵', name: '頂級可可拿鐵', price: '65/80', spice: 0, sweet: 2, allergens: ['milk', 'soy'], note: '濃可可加國產鮮乳' },
+          { cat: '鮮奶/拿鐵', name: '鮮奶冬瓜 (L)', price: 65, spice: 0, sweet: 3, allergens: ['milk'], note: '冬瓜甜度固定，搭配鮮乳' },
+          { cat: '鮮奶/拿鐵', name: '珍珠芝麻拿鐵（含紅茶）(L)', price: 70, spice: 0, sweet: 2, allergens: ['sesame', 'milk'], note: '含黑芝麻與國產鮮乳，芝麻與牛奶過敏者避開' },
+          { cat: '鮮奶/拿鐵', name: '甘蔗鮮奶 (M)', price: 85, spice: 0, sweet: 2, allergens: ['milk'], note: '天然甘蔗汁加鮮乳' },
+          { cat: '鮮奶/拿鐵', name: '珍珠琥珀黑糖鮮奶', price: '65/75', spice: 0, sweet: 3, allergens: ['milk'], note: '黑糖珍珠加鮮乳，甜度較高' },
+          // 果醋系列
+          { cat: '果醋系列', name: '荔枝蘋果醋 (L)', price: 75, spice: 0, sweet: 2, allergens: [], note: '酸甜果醋，胃部敏感者建議飯後飲用' },
+          { cat: '果醋系列', name: '蘋果醋', price: '45/55', spice: 0, sweet: 2, allergens: [], note: '清爽蘋果果醋' },
+          { cat: '果醋系列', name: '蘋果醋紅茶', price: '50/60', spice: 0, sweet: 2, allergens: [], note: '果醋搭紅茶，解膩開胃' },
+          { cat: '果醋系列', name: '蜂蜜蘋果醋', price: '50/65', spice: 0, sweet: 2, allergens: [], note: '蜂蜜調和果醋酸味' },
+          { cat: '果醋系列', name: '藍莓醋', price: '50/60', spice: 0, sweet: 2, allergens: [], note: '莓果香氣果醋' },
+          { cat: '果醋系列', name: '蜂蜜藍莓醋', price: '55/70', spice: 0, sweet: 2, allergens: [], note: '蜂蜜搭藍莓醋' },
+          // 冰淇淋系列
+          { cat: '冰淇淋系列', name: '冰淇淋紅茶', price: '45/55', spice: 0, sweet: 3, allergens: ['milk', 'egg'], note: '香草冰淇淋含奶與蛋成分，融化後偏甜' },
+          { cat: '冰淇淋系列', name: '冰淇淋奶茶', price: '50/70', spice: 0, sweet: 3, allergens: ['milk', 'egg'], note: '雙重乳成分與高甜度' },
+          { cat: '冰淇淋系列', name: '【紅茶三兄弟】珍珠冰淇淋布丁紅茶 (L)', price: 70, spice: 0, sweet: 3, allergens: ['milk', 'egg'], note: '一次加滿珍珠、冰淇淋與布丁，含蛋奶且高糖' },
+          // 季節鮮果系列
+          { cat: '季節鮮果', name: '柳橙綠 (L)', price: 65, spice: 0, sweet: 2, allergens: [], note: '鮮榨柳橙搭綠茶' },
+          { cat: '季節鮮果', name: '紅心芭樂檸檬（限冷飲）(L)', price: 70, spice: 0, sweet: 2, allergens: [], note: '紅心芭樂搭新鮮檸檬' },
+          { cat: '季節鮮果', name: '蜜桃凍紅茶（限冷飲）(L)', price: 65, spice: 0, sweet: 2, allergens: [], note: '綠茶凍搭水蜜桃果肉紅茶' },
+          { cat: '季節鮮果', name: '甘蔗四季/菁茶 (L)', price: 65, spice: 0, sweet: 2, allergens: [], note: '甘蔗汁本身帶天然甜度' },
+          { cat: '季節鮮果', name: '甘蔗金桔 (L)', price: 75, spice: 0, sweet: 2, allergens: [], note: '酸甜金桔平衡甘蔗甜度' },
+          { cat: '季節鮮果', name: '鳳梨紅茶', price: '45/55', spice: 0, sweet: 2, allergens: [], note: '蜜漬鳳梨搭紅茶' },
+          { cat: '季節鮮果', name: '蜂蜜檸檬', price: '50/65', spice: 0, sweet: 2, allergens: [], note: '蜂蜜加鮮榨檸檬' },
+          { cat: '季節鮮果', name: '檸檬汁', price: '45/55', spice: 0, sweet: 1, allergens: [], note: '鮮榨檸檬汁，可客製微糖' },
+          { cat: '季節鮮果', name: '金桔檸檬', price: '50/60', spice: 0, sweet: 2, allergens: [], note: '酸甜生津' },
+          { cat: '季節鮮果', name: '蘆薈蜂蜜檸檬', price: '65/80', spice: 0, sweet: 2, allergens: [], note: '⚠️ 含蘆薈，不建議經期婦女、孕婦、孩童或腸胃敏感者食用' },
+          // 限定門市：益生菌纖維 / 艾思冰沙 / 厚芋頭
+          { cat: '益生菌纖維', name: '益生菌纖維綠茶/紅茶', price: '55/60', spice: 0, sweet: 1, allergens: [], note: '添加藤黃果纖維益生菌粉，清爽少負擔' },
+          { cat: '益生菌纖維', name: '益生菌纖維奶茶', price: '75/85', spice: 0, sweet: 2, allergens: ['milk'], note: '奶茶底含乳成分' },
+          { cat: '艾思冰沙', name: '珍珠巧克力艾思 (L)', price: 75, spice: 0, sweet: 3, allergens: ['milk', 'soy'], note: '巧克力冰沙加珍珠，含乳成分且甜度高' },
+          { cat: '艾思冰沙', name: '芭樂百香果艾思 (L)', price: 75, spice: 0, sweet: 2, allergens: [], note: '清爽鮮果冰沙' },
+          { cat: '艾思冰沙', name: '鳳梨百香椰果艾思 (L)', price: 85, spice: 0, sweet: 3, allergens: [], note: '熱帶果香冰沙加椰果，甜度偏高' },
+          { cat: '艾思冰沙', name: '黑糖珍珠仙草艾思 (L)', price: 55, spice: 0, sweet: 3, allergens: [], note: '黑糖冰沙甜度固定偏高' },
+          { cat: '厚芋頭系列', name: '厚芋頭鮮奶', price: '70/85', spice: 0, sweet: 2, allergens: ['milk'], note: '綿密蜜芋泥搭國產鮮乳' },
+          { cat: '厚芋頭系列', name: '仙草厚芋頭鮮奶', price: '70/85', spice: 0, sweet: 2, allergens: ['milk'], note: '蜜芋泥、仙草凍加國產鮮乳' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let userProfile = {
+      spiceMax: 1, // Default: 韓式泡菜、咖哩飯 (Matches PPT Demo)
+      sweetMax: 1, // Default: 微糖手搖
+      allergens: ['peanut', 'shellfish'], // Default: 花生、蝦 (Matches PPT Demo)
+      stomachSensitive: false,
+      groupMode: false,
+      companion: {
+        name: '同行同學（小美）',
+        spiceMax: 0,
+        allergens: ['milk']
+      }
+    };
+
+    let activeRestaurant = PRELOADED_RESTAURANTS[0];
+    let activeCategory = 'all';
+    let activeStatusFilter = 'all';
+    let activeDishCategory = 'all';
+    let activeSortMode = 'risk'; // 'risk' | 'priceAsc' | 'priceDesc'
+    let showEstimatedInStorePrice = false;
+    let deliveryDiscountRate = 0.2;
+    let activeGroundingSources = [];
+    let isProfileExpanded = true;
+    let mapMode = 'interactive'; // 'interactive' | 'google'
+
+    // =========================================================================
+    // 4. PROFILE RENDERING & INTERACTIONS
+    // =========================================================================
+    function renderSpiceScale() {
+      const container = document.getElementById('spiceScaleContainer');
+      const label = document.getElementById('spiceSelectedLabel');
+      const current = SPICE_LEVELS[userProfile.spiceMax];
+      label.textContent = `Lv.${current.level} ${current.ref}`;
+
+      container.innerHTML = SPICE_LEVELS.map(s => {
+        const active = userProfile.spiceMax === s.level;
+        return `
+          <button type="button" onclick="setSpiceMax(${s.level})" class="p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-0.5 ${
+            active
+              ? 'bg-brand text-white border-brand shadow-sm'
+              : 'bg-cream/60 text-gray-700 border-warmBorder hover:border-brand/50'
+          }">
+            <span class="text-sm leading-none">${s.icon}</span>
+            <span class="text-[11px] font-black">${s.level} ${s.short}</span>
+            <span class="text-[9px] leading-tight line-clamp-2 ${active ? 'text-white/90' : 'text-gray-500'}">${s.ref}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSweetScale() {
+      const container = document.getElementById('sweetScaleContainer');
+      const label = document.getElementById('sweetSelectedLabel');
+      const current = SWEET_LEVELS[userProfile.sweetMax];
+      label.textContent = `Lv.${current.level} ${current.ref}`;
+
+      container.innerHTML = SWEET_LEVELS.map(s => {
+        const active = userProfile.sweetMax === s.level;
+        return `
+          <button type="button" onclick="setSweetMax(${s.level})" class="p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-0.5 ${
+            active
+              ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+              : 'bg-cream/60 text-gray-700 border-warmBorder hover:border-amber-400'
+          }">
+            <span class="text-sm leading-none">${s.icon}</span>
+            <span class="text-[11px] font-black">${s.level} ${s.short}</span>
+            <span class="text-[9px] leading-tight line-clamp-1 ${active ? 'text-white/90' : 'text-gray-500'}">${s.ref}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAllergenGrid() {
+      const container = document.getElementById('allergenGrid');
+      container.innerHTML = ALLERGENS.map(a => {
+        const checked = userProfile.allergens.includes(a.id);
+        return `
+          <button type="button" onclick="toggleAllergen('${a.id}')" class="px-2.5 py-2 rounded-xl border text-left transition flex items-center gap-2 ${
+            checked
+              ? 'bg-red-50 border-red-400 text-red-900 shadow-xs'
+              : 'bg-white border-warmBorder text-gray-700 hover:bg-cream'
+          }">
+            <span class="text-base leading-none shrink-0">${a.icon}</span>
+            <span class="text-xs font-bold leading-tight truncate flex-1">${a.name}</span>
+            ${checked ? '<i class="fa-solid fa-circle-check text-red-600 text-xs shrink-0"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateProfileSummary() {
+      const spice = SPICE_LEVELS[userProfile.spiceMax];
+      const sweet = SWEET_LEVELS[userProfile.sweetMax];
+      const algNames = userProfile.allergens.map(id => ALLERGENS.find(a => a.id === id)?.name.split('（')[0]).filter(Boolean);
+      const algText = algNames.length ? `避開：${algNames.join('、')}` : '無過敏原限制';
+      const groupText = userProfile.groupMode ? ' ＋ 多人聚餐模式中' : '';
+      document.getElementById('profileSummaryLine').textContent =
+        `辣度上限：${spice.short}（${spice.ref.split('、')[0]}）｜甜度：${sweet.short}｜${algText}${groupText}`;
+    }
+
+    function setSpiceMax(lvl) {
+      userProfile.spiceMax = lvl;
+      refreshAllViews();
+    }
+
+    function setSweetMax(lvl) {
+      userProfile.sweetMax = lvl;
+      refreshAllViews();
+    }
+
+    function toggleAllergen(id) {
+      if (userProfile.allergens.includes(id)) {
+        userProfile.allergens = userProfile.allergens.filter(a => a !== id);
+      } else {
+        userProfile.allergens.push(id);
+      }
+      refreshAllViews();
+    }
+
+    function clearAllergens() {
+      userProfile.allergens = [];
+      refreshAllViews();
+    }
+
+    function toggleStomachSensitivity(val) {
+      userProfile.stomachSensitive = val;
+      refreshAllViews();
+    }
+
+    function toggleGroupMode(val) {
+      userProfile.groupMode = val;
+      document.getElementById('groupCompanionPanel').classList.toggle('hidden', !val);
+      refreshAllViews();
+    }
+
+    function updateCompanion() {
+      userProfile.companion.spiceMax = parseInt(document.getElementById('companionSpiceSelect').value, 10);
+      const alg = document.getElementById('companionAllergenSelect').value;
+      userProfile.companion.allergens = alg === 'none' ? [] : [alg];
+      refreshAllViews();
+    }
+
+    function applyPreset(type) {
+      if (type === 'ppt') {
+        userProfile.spiceMax = 1;
+        userProfile.sweetMax = 1;
+        userProfile.allergens = ['peanut', 'shellfish'];
+        userProfile.stomachSensitive = false;
+        showToast('已套用「簡報示範檔案」：泡菜辣上限、花生＆蝦過敏');
+      } else if (type === 'lowSugar') {
+        userProfile.spiceMax = 2;
+        userProfile.sweetMax = 0;
+        userProfile.allergens = [];
+        userProfile.stomachSensitive = false;
+        showToast('已套用「控糖減脂檔案」：以無糖飲品與低糖主餐優先');
+      } else if (type === 'spicyLover') {
+        userProfile.spiceMax = 4;
+        userProfile.sweetMax = 2;
+        userProfile.allergens = [];
+        userProfile.stomachSensitive = false;
+        showToast('已套用「無辣不歡檔案」：最高可接受麻辣鍋大辣');
+      } else if (type === 'milkGluten') {
+        userProfile.spiceMax = 1;
+        userProfile.sweetMax = 1;
+        userProfile.allergens = ['milk', 'gluten'];
+        userProfile.stomachSensitive = true;
+        showToast('已套用「乳製品／麩質敏感檔案」：同時開啟腸胃敏感提醒');
+      }
+      document.getElementById('stomachToggle').checked = userProfile.stomachSensitive;
+      refreshAllViews();
+    }
+
+    function toggleProfileSection() {
+      isProfileExpanded = !isProfileExpanded;
+      document.getElementById('profileBody').classList.toggle('hidden', !isProfileExpanded);
+      document.getElementById('toggleProfileBtn').innerHTML = isProfileExpanded
+        ? '<i class="fa-solid fa-chevron-up mr-1"></i>收合'
+        : '<i class="fa-solid fa-chevron-down mr-1"></i>展開設定';
+    }
+
+    function refreshAllViews() {
+      renderSpiceScale();
+      renderSweetScale();
+      renderAllergenGrid();
+      updateProfileSummary();
+      renderRestaurantList();
+      renderMapPins();
+      renderMenuAnalysis();
+    }
+
+    // =========================================================================
+    // 5. DISH EVALUATION ENGINE (Allergens + Spice + Sweet + Portion Advice)
+    // =========================================================================
+    function evaluateDishForPerson(dish, profile, labelPrefix = '') {
+      const reasons = [];
+      let status = 'safe'; // 'safe' | 'caution' | 'avoid'
+      let portionAdvice = '';
+
+      // 1. Check Allergens (Hard Stop -> Avoid)
+      const dishAllergens = dish.allergens || [];
+      const hitAllergens = dishAllergens.filter(a => profile.allergens.includes(a));
+      if (hitAllergens.length > 0) {
+        status = 'avoid';
+        const names = hitAllergens.map(id => ALLERGENS.find(a => a.id === id)?.name || id);
+        reasons.push(`${labelPrefix}含過敏原：${names.join('、')}`);
+      }
+
+      // 2. Check Spice Tolerance
+      const dishSpice = dish.spice || 0;
+      if (dishSpice > profile.spiceMax) {
+        const diff = dishSpice - profile.spiceMax;
+        if (diff >= 2 && status !== 'avoid') {
+          status = 'avoid';
+          reasons.push(`${labelPrefix}遠超辣度上限（達 ${SPICE_LEVELS[dishSpice].short}）`);
+        } else if (status !== 'avoid') {
+          status = 'caution';
+          reasons.push(`${labelPrefix}比辣度上限高 1 級（${SPICE_LEVELS[dishSpice].short}）`);
+          portionAdvice = '建議吃半份、去辣油，或搭配白飯與開水稀釋';
+        }
+      } else if (profile.stomachSensitive && dishSpice > 0 && dishSpice === profile.spiceMax && status === 'safe') {
+        status = 'caution';
+        reasons.push(`${labelPrefix}腸胃敏感提醒：已達辣度上限`);
+        portionAdvice = '建議先吃幾口測試腸胃狀況，避免空腹食用';
+      }
+
+      // 3. Check Sweet Tolerance
+      const dishSweet = dish.sweet || 0;
+      if (dishSweet > profile.sweetMax) {
+        const diff = dishSweet - profile.sweetMax;
+        if (status === 'safe') status = 'caution';
+        reasons.push(`${labelPrefix}偏甜（約 ${SWEET_LEVELS[dishSweet].short}，高於你的上限）`);
+        if (!portionAdvice) {
+          portionAdvice = diff >= 2
+            ? '建議點無糖／微糖客製，或分次飲用半杯以控糖'
+            : '建議請店員減糖，或搭配無糖茶平衡甜度';
+        }
+      }
+
+      return { status, reasons, portionAdvice };
+    }
+
+    function evaluateDishCombined(dish) {
+      const mainEval = evaluateDishForPerson(dish, userProfile, '');
+      if (!userProfile.groupMode) return mainEval;
+
+      const compEval = evaluateDishForPerson(dish, {
+        spiceMax: userProfile.companion.spiceMax,
+        sweetMax: 3,
+        allergens: userProfile.companion.allergens,
+        stomachSensitive: false
+      }, '同行同學：');
+
+      const rank = { safe: 0, caution: 1, avoid: 2 };
+      const finalStatus = rank[compEval.status] > rank[mainEval.status] ? compEval.status : mainEval.status;
+      return {
+        status: finalStatus,
+        reasons: [...mainEval.reasons, ...compEval.reasons],
+        portionAdvice: mainEval.portionAdvice || compEval.portionAdvice
+      };
+    }
+
+    // =========================================================================
+    // 6. MAP & RESTAURANT LIST LOGIC
+    // =========================================================================
+    function switchMapMode(mode) {
+      mapMode = mode;
+      const intBox = document.getElementById('interactiveMapContainer');
+      const gooBox = document.getElementById('googleMapContainer');
+      const intBtn = document.getElementById('mapModeInteractiveBtn');
+      const gooBtn = document.getElementById('mapModeGoogleBtn');
+
+      if (mode === 'interactive') {
+        intBox.classList.remove('hidden');
+        gooBox.classList.add('hidden');
+        intBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-gray-900 text-white transition';
+        gooBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-gray-600 hover:text-gray-900 transition';
+      } else {
+        intBox.classList.add('hidden');
+        gooBox.classList.remove('hidden');
+        gooBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-gray-900 text-white transition';
+        intBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-gray-600 hover:text-gray-900 transition';
+        updateGoogleMapEmbed(`${activeRestaurant.name} ${activeRestaurant.address || ''}`);
+      }
+    }
+
+    function updateGoogleMapEmbed(query) {
+      const iframe = document.getElementById('googleMapIframe');
+      if (iframe && query) {
+        iframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+      }
+    }
+
+    function openGoogleMapsExternal() {
+      const q = encodeURIComponent(`${activeRestaurant.name} ${activeRestaurant.address || ''}`);
+      window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, '_blank');
+    }
+
+    function renderMapPins() {
+      const layer = document.getElementById('mapPinsLayer');
+      if (!layer) return;
+
+      layer.innerHTML = PRELOADED_RESTAURANTS.map(r => {
+        const safeCount = r.dishes.filter(d => evaluateDishCombined(d).status === 'safe').length;
+        const isActive = activeRestaurant && activeRestaurant.id === r.id;
+        return `
+          <button
+            type="button"
+            onclick="selectRestaurant('${r.id}')"
+            style="left: ${r.mapPos.x}%; top: ${r.mapPos.y}%; transform: translate(-50%, -100%);"
+            class="map-pin absolute flex flex-col items-center group ${isActive ? 'active z-30' : 'z-20'}"
+          >
+            <div class="px-2.5 py-1 rounded-full shadow-md border text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap ${
+              isActive
+                ? 'bg-brand text-white border-brandDark ring-2 ring-brand/30'
+                : 'bg-white text-gray-800 border-warmBorder hover:border-brand'
+            }">
+              <span>${r.name.split(' ')[0]}</span>
+              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                isActive ? 'bg-white text-brand' : 'bg-emerald-100 text-emerald-800'
+              }">${safeCount}</span>
+            </div>
+            <div class="w-2.5 h-2.5 rotate-45 -mt-1.5 border-r border-b ${
+              isActive ? 'bg-brand border-brandDark' : 'bg-white border-warmBorder'
+            }"></div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        const isAct = btn.dataset.cat === cat;
+        btn.className = `cat-filter-btn px-2.5 py-1 rounded-lg text-[11px] transition ${
+          isAct ? 'font-bold bg-gray-900 text-white' : 'font-semibold bg-cream text-gray-600 hover:bg-warmBorder/50'
+        }`;
+      });
+      renderRestaurantList();
+    }
+
+    function renderRestaurantList() {
+      const container = document.getElementById('restaurantListContainer');
+      const list = PRELOADED_RESTAURANTS.filter(r => activeCategory === 'all' || r.category === activeCategory);
+
+      container.innerHTML = list.map(r => {
+        const isActive = activeRestaurant && activeRestaurant.id === r.id;
+        const safeCount = r.dishes.filter(d => evaluateDishCombined(d).status === 'safe').length;
+        const avoidCount = r.dishes.filter(d => evaluateDishCombined(d).status === 'avoid').length;
+        return `
+          <button
+            type="button"
+            onclick="selectRestaurant('${r.id}')"
+            class="w-full p-3 rounded-xl border text-left transition flex items-center justify-between gap-3 ${
+              isActive
+                ? 'bg-brandLight/60 border-brand shadow-xs'
+                : 'bg-white border-warmBorder hover:border-brand/40 hover:bg-cream/40'
+            }"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-sm text-gray-900 truncate">${r.name}</span>
+                <span class="text-[10px] font-bold text-amber-600 shrink-0">★ ${r.rating}</span>
+              </div>
+              <div class="text-[11px] text-gray-500 truncate mt-0.5">${r.distance}・${r.categoryLabel}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">可吃 ${safeCount}</span>
+              ${avoidCount > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-red-50 text-red-700 border border-red-200">避開 ${avoidCount}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRestaurant(id) {
+      const found = PRELOADED_RESTAURANTS.find(r => r.id === id);
+      if (!found) return;
+      activeRestaurant = found;
+      activeGroundingSources = [];
+      activeStatusFilter = 'all';
+      activeDishCategory = 'all';
+      showEstimatedInStorePrice = false;
+      updateFilterTabStyles();
+      renderRestaurantList();
+      renderMapPins();
+      renderMenuAnalysis();
+      if (mapMode === 'google') {
+        updateGoogleMapEmbed(`${found.name} ${found.address}`);
+      }
+    }
+
+    // =========================================================================
+    // 7. PRICE PARSING & DELIVERY MARKUP ANALYSIS
+    // =========================================================================
+    function parseDishPrice(price) {
+      if (price === null || price === undefined || price === '') return null;
+      if (typeof price === 'number' && !isNaN(price)) {
+        return { min: price, max: price, isRange: false };
+      }
+      const nums = String(price).match(/\d+(?:\.\d+)?/g);
+      if (!nums || nums.length === 0) return null;
+      const parsed = nums.map(Number).filter(n => !isNaN(n));
+      if (parsed.length === 0) return null;
+      return {
+        min: Math.min(...parsed),
+        max: Math.max(...parsed),
+        isRange: parsed.length > 1 && Math.min(...parsed) !== Math.max(...parsed)
+      };
+    }
+
+    function calcEstimatedInStorePrice(price, rate = deliveryDiscountRate) {
+      const parsed = parseDishPrice(price);
+      if (!parsed) return null;
+      const roundTo5 = (val) => Math.max(5, Math.round((val / (1 + rate)) / 5) * 5);
+      const estMin = roundTo5(parsed.min);
+      const estMax = roundTo5(parsed.max);
+      return parsed.isRange ? `${estMin}/${estMax}` : `${estMin}`;
+    }
+
+    function setSortMode(mode) {
+      activeSortMode = mode;
+      renderMenuAnalysis();
+    }
+
+    function toggleInStoreEstimate(enable) {
+      showEstimatedInStorePrice = enable;
+      renderMenuAnalysis();
+    }
+
+    function setDeliveryDiscountRate(rate) {
+      deliveryDiscountRate = rate;
+      showEstimatedInStorePrice = true;
+      renderMenuAnalysis();
+    }
+
+    function renderPriceAnalysisBar(evaluatedDishes) {
+      const bar = document.getElementById('priceAnalysisBar');
+      if (!bar || !activeRestaurant) return;
+
+      const priceSource = activeRestaurant.priceSource || 'estimated';
+      const sourceLabel = activeRestaurant.priceSourceLabel || (
+        priceSource === 'official' ? '店內／官網原價' :
+        priceSource === 'delivery' ? '外送平台價（含抽成）' : '網路公開資訊價'
+      );
+
+      const safeDishes = evaluatedDishes.filter(e => e.evalResult.status === 'safe');
+      const targetDishes = safeDishes.length > 0 ? safeDishes : evaluatedDishes;
+      const numericPrices = targetDishes.map(e => parseDishPrice(e.dish.price)).filter(Boolean);
+
+      let budgetHtml = '';
+      if (numericPrices.length > 0) {
+        const minP = Math.min(...numericPrices.map(p => p.min));
+        const maxP = Math.max(...numericPrices.map(p => p.max));
+        const avgP = Math.round(numericPrices.reduce((acc, p) => acc + p.min, 0) / numericPrices.length);
+        const labelPrefix = safeDishes.length > 0 ? '你「可以吃」的價位' : '全菜單價位';
+
+        if (priceSource === 'delivery' && showEstimatedInStorePrice) {
+          const estMin = Math.max(5, Math.round((minP / (1 + deliveryDiscountRate)) / 5) * 5);
+          const estMax = Math.max(5, Math.round((maxP / (1 + deliveryDiscountRate)) / 5) * 5);
+          const estAvg = Math.max(5, Math.round((avgP / (1 + deliveryDiscountRate)) / 5) * 5);
+          const avgSaved = Math.max(0, avgP - estAvg);
+          budgetHtml = `
+            <span class="text-gray-700 font-semibold">
+              ${labelPrefix}：推估店內 <strong class="text-emerald-700">$${estMin}～$${estMax}</strong>（均價 $${estAvg}，比外送平均省約 <strong>$${avgSaved}/道</strong>）
+            </span>
+          `;
+        } else {
+          budgetHtml = `
+            <span class="text-gray-700 font-semibold">
+              ${labelPrefix}：<strong class="text-gray-900">$${minP}～$${maxP}</strong>（均價 $${avgP}）
+            </span>
+          `;
+        }
+      }
+
+      if (priceSource === 'delivery') {
+        bar.className = 'mt-3 p-3.5 rounded-xl border border-amber-300 bg-amber-50/80 text-xs space-y-2.5';
+        const pct = Math.round(deliveryDiscountRate * 100);
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-bold text-amber-900">
+              <i class="fa-solid fa-scale-unbalanced text-amber-600"></i>
+              <span>價格誤差提醒：偵測為「${sourceLabel}」</span>
+            </div>
+            <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-amber-200">
+              <button type="button" onclick="toggleInStoreEstimate(false)" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${!showEstimatedInStorePrice ? 'bg-amber-600 text-white' : 'text-gray-600 hover:text-gray-900'}">
+                顯示外送原價
+              </button>
+              <button type="button" onclick="toggleInStoreEstimate(true)" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${showEstimatedInStorePrice ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:text-gray-900'}">
+                推估店內價 (-${pct}%)
+              </button>
+            </div>
+          </div>
+          <div class="text-[11px] text-amber-900/90 leading-relaxed">
+            ${activeRestaurant.priceAnalysisNote || 'Uber Eats／Foodpanda 等外送平台因抽成，售價通常比現場店內價高出約 15%～30%。'}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-amber-200/70">
+            <div>${budgetHtml}</div>
+            <div class="flex items-center gap-1 text-[11px]">
+              <span class="text-amber-800 font-semibold">溢價校正：</span>
+              ${[0.15, 0.20, 0.25, 0.30].map(r => `
+                <button type="button" onclick="setDeliveryDiscountRate(${r})" class="px-1.5 py-0.5 rounded border font-bold transition ${
+                  showEstimatedInStorePrice && deliveryDiscountRate === r
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-white text-amber-900 border-amber-200 hover:bg-amber-100'
+                }">-${Math.round(r * 100)}%</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (priceSource === 'official') {
+        bar.className = 'mt-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs space-y-1';
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-bold text-emerald-900">
+              <i class="fa-solid fa-tag text-emerald-600"></i>
+              <span>價格分析：${sourceLabel}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-200">無外送價差</span>
+            </div>
+            <div>${budgetHtml}</div>
+          </div>
+          ${activeRestaurant.priceAnalysisNote ? `<div class="text-[11px] text-emerald-800/80">${activeRestaurant.priceAnalysisNote}</div>` : ''}
+        `;
+      } else {
+        bar.className = 'mt-3 p-3 rounded-xl border border-warmBorder bg-cream/90 text-xs space-y-1';
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-bold text-gray-800">
+              <i class="fa-solid fa-circle-dollar-to-slot text-amber-600"></i>
+              <span>價格分析：${sourceLabel}</span>
+            </div>
+            <div>${budgetHtml}</div>
+          </div>
+          <div class="text-[11px] text-gray-500">
+            ${activeRestaurant.priceAnalysisNote || '價格整理自網路公開食記或菜單照片，實際金額請以現場店內公告為準。'}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 8. MENU ANALYSIS RENDERER
+    // =========================================================================
+    function setStatusFilter(status) {
+      activeStatusFilter = status;
+      updateFilterTabStyles();
+      renderMenuAnalysis();
+    }
+
+    function setDishCategory(cat) {
+      activeDishCategory = cat;
+      renderMenuAnalysis();
+    }
+
+    function updateFilterTabStyles() {
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        const isAct = btn.dataset.filter === activeStatusFilter;
+        btn.className = `filter-tab px-3 py-1 rounded-full text-xs transition ${
+          isAct ? 'font-bold bg-gray-900 text-white' : 'font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200'
+        }`;
+      });
+    }
+
+    function renderMenuAnalysis() {
+      if (!activeRestaurant) return;
+
+      document.getElementById('activeRestName').textContent = activeRestaurant.name;
+      document.getElementById('activeRestAddress').textContent = activeRestaurant.address || '台中市霧峰區';
+      document.getElementById('activeRestCategory').textContent = activeRestaurant.categoryLabel || '';
+      document.getElementById('activeRestSource').textContent = activeRestaurant.source || '亞大周邊收錄';
+      const ratingWrap = document.getElementById('activeRestRatingWrap');
+      if (activeRestaurant.rating) {
+        ratingWrap.classList.remove('hidden');
+        document.getElementById('activeRestRating').textContent = activeRestaurant.rating;
+      } else {
+        ratingWrap.classList.add('hidden');
+      }
+
+      const evaluated = activeRestaurant.dishes.map(dish => ({
+        dish,
+        evalResult: evaluateDishCombined(dish)
+      }));
+
+      // Update Counts
+      document.getElementById('countSafe').textContent = evaluated.filter(e => e.evalResult.status === 'safe').length;
+      document.getElementById('countCaution').textContent = evaluated.filter(e => e.evalResult.status === 'caution').length;
+      document.getElementById('countAvoid').textContent = evaluated.filter(e => e.evalResult.status === 'avoid').length;
+
+      // Render Price Analysis Bar
+      renderPriceAnalysisBar(evaluated);
+
+      // Render Dish Category Sub-Filters
+      const catBar = document.getElementById('dishCategoryFilterBar');
+      const categories = [...new Set(activeRestaurant.dishes.map(d => d.cat).filter(Boolean))];
+      if (categories.length > 1) {
+        catBar.classList.remove('hidden');
+        catBar.innerHTML = [
+          `<button onclick="setDishCategory('all')" class="px-2.5 py-1 rounded-lg text-[11px] shrink-0 transition ${
+            activeDishCategory === 'all' ? 'bg-brand text-white font-bold' : 'bg-cream text-gray-600 font-semibold hover:bg-warmBorder/50'
+          }">全系列 (${activeRestaurant.dishes.length})</button>`,
+          ...categories.map(c => {
+            const cnt = activeRestaurant.dishes.filter(d => d.cat === c).length;
+            const act = activeDishCategory === c;
+            return `<button onclick="setDishCategory('${c}')" class="px-2.5 py-1 rounded-lg text-[11px] shrink-0 transition ${
+              act ? 'bg-brand text-white font-bold' : 'bg-cream text-gray-600 font-semibold hover:bg-warmBorder/50'
+            }">${c} (${cnt})</button>`;
+          })
+        ].join('');
+      } else {
+        catBar.classList.add('hidden');
+      }
+
+      // Sort
+      const severityOrder = { avoid: 0, caution: 1, safe: 2 };
+      evaluated.sort((a, b) => {
+        if (activeSortMode === 'priceAsc' || activeSortMode === 'priceDesc') {
+          const pa = parseDishPrice(a.dish.price)?.min ?? 99999;
+          const pb = parseDishPrice(b.dish.price)?.min ?? 99999;
+          if (pa !== pb) return activeSortMode === 'priceAsc' ? pa - pb : pb - pa;
+        }
+        return severityOrder[a.evalResult.status] - severityOrder[b.evalResult.status];
+      });
+
+      // Filter
+      const filtered = evaluated.filter(item =>
+        (activeStatusFilter === 'all' || item.evalResult.status === activeStatusFilter) &&
+        (activeDishCategory === 'all' || item.dish.cat === activeDishCategory)
+      );
+
+      const container = document.getElementById('dishListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-gray-400 text-sm">
+            <i class="fa-regular fa-face-smile text-3xl mb-2 block"></i>
+            此篩選條件目前沒有符合的餐點
+          </div>
+        `;
+      } else {
+        const isDeliveryPrice = activeRestaurant.priceSource === 'delivery';
+        container.innerHTML = filtered.map(({ dish, evalResult }) => {
+          const st = evalResult.status;
+          const badgeMap = {
+            avoid: { text: '不能吃', bg: 'bg-red-600 text-white', card: 'border-red-200 bg-red-50/40', icon: 'fa-ban' },
+            caution: { text: '要小心', bg: 'bg-amber-500 text-white', card: 'border-amber-200 bg-amber-50/40', icon: 'fa-triangle-exclamation' },
+            safe: { text: '可以吃', bg: 'bg-emerald-600 text-white', card: 'border-emerald-200 bg-emerald-50/30', icon: 'fa-circle-check' }
+          };
+          const b = badgeMap[st];
+          const spiceInfo = SPICE_LEVELS[Math.min(4, Math.max(0, dish.spice || 0))];
+          const sweetInfo = SWEET_LEVELS[Math.min(3, Math.max(0, dish.sweet || 0))];
+
+          let priceBadgeHtml = '';
+          if (dish.price) {
+            if (isDeliveryPrice) {
+              const estInStore = dish.inStorePrice || calcEstimatedInStorePrice(dish.price);
+              if (showEstimatedInStorePrice && estInStore) {
+                priceBadgeHtml = `
+                  <span class="inline-flex items-center gap-1 text-xs">
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">推估店內 ~$${estInStore}</span>
+                    <span class="text-[11px] text-gray-400 line-through">外送 $${dish.price}</span>
+                  </span>
+                `;
+              } else {
+                priceBadgeHtml = `
+                  <span class="inline-flex items-center gap-1 text-xs">
+                    <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">外送 $${dish.price}</span>
+                    ${estInStore ? `<span class="text-[11px] text-gray-500">（店內約 ~$${estInStore}）</span>` : ''}
+                  </span>
+                `;
+              }
+            } else {
+              priceBadgeHtml = `<span class="text-xs font-bold text-gray-700 bg-white/80 px-1.5 py-0.5 rounded border border-warmBorder/80">$${dish.price}</span>`;
+            }
+          }
+
+          const algChips = (dish.allergens || []).map(id => {
+            const alg = ALLERGENS.find(a => a.id === id);
+            if (!alg) return '';
+            const isHit = userProfile.allergens.includes(id) || (userProfile.groupMode && userProfile.companion.allergens.includes(id));
+            return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${
+              isHit ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-gray-100 text-gray-600'
+            }">${alg.icon} ${alg.name.split('（')[0]}</span>`;
+          }).join('');
+
+          return `
+            <div class="p-4 rounded-2xl border ${b.card} transition hover:shadow-sm">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black ${b.bg}">
+                    <i class="fa-solid ${b.icon}"></i> ${b.text}
+                  </span>
+                  ${dish.cat ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/90 border border-warmBorder text-gray-600">${dish.cat}</span>` : ''}
+                  <h4 class="font-bold text-gray-900 text-base">${dish.name}</h4>
+                  ${priceBadgeHtml}
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 shrink-0">
+                  <span class="px-2 py-0.5 rounded-md bg-white/80 border border-warmBorder/70">${spiceInfo.icon} ${spiceInfo.short}</span>
+                  ${dish.sweet > 0 ? `<span class="px-2 py-0.5 rounded-md bg-white/80 border border-warmBorder/70">${sweetInfo.icon} ${sweetInfo.short}</span>` : ''}
+                </div>
+              </div>
+
+              ${evalResult.reasons.length > 0 ? `
+                <div class="mt-2 text-xs font-bold ${st === 'avoid' ? 'text-red-700' : 'text-amber-800'} space-y-0.5">
+                  ${evalResult.reasons.map(r => `<div>• ${r}</div>`).join('')}
+                </div>
+              ` : `<div class="mt-2 text-xs font-semibold text-emerald-700">✓ 符合你的味覺設定，可以安心享用</div>`}
+
+              ${evalResult.portionAdvice ? `
+                <div class="mt-2 px-3 py-1.5 rounded-xl bg-white/90 border border-amber-200 text-xs text-amber-900 font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-utensils text-amber-600"></i>
+                  <span>建議吃法：${evalResult.portionAdvice}</span>
+                </div>
+              ` : ''}
+
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
+                <span>${dish.note || ''}</span>
+                ${algChips ? `<div class="flex flex-wrap gap-1">${algChips}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Grounding Sources
+      const srcBox = document.getElementById('groundingSourcesBox');
+      const srcList = document.getElementById('groundingSourcesList');
+      if (activeGroundingSources.length > 0) {
+        srcBox.classList.remove('hidden');
+        srcList.innerHTML = activeGroundingSources.map(s => `
+          <a href="${s.uri}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-white border border-warmBorder hover:border-brand text-brand truncate max-w-[220px]">
+            <i class="fa-solid fa-arrow-up-right-from-square text-[9px] mr-1"></i>${s.title}
+          </a>
+        `).join('');
+      } else {
+        srcBox.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 9. GEMINI API WITH GOOGLE SEARCH (Address / Restaurant / URL Scraper)
+    // =========================================================================
+    async function fetchGeminiWithRetry(payload, maxRetries = 4) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      let delay = 1000;
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) return await res.json();
+          if (res.status === 429 || res.status >= 500) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          throw new Error(`HTTP ${res.status}`);
+        } catch (err) {
+          if (i === maxRetries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function detectInputType(text) {
+      if (/^https?:\/\//i.test(text)) return 'url';
+      if (/(市|縣|區|鎮|鄉|路|街|段|巷|號)/.test(text)) return 'address';
+      return 'name';
+    }
+
+    function quickSearch(query) {
+      document.getElementById('googleSearchInput').value = query;
+      runGoogleMenuSearch(query);
+    }
+
+    function handleGoogleSearchSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('googleSearchInput').value.trim();
+      if (!q) {
+        showToast('請輸入地址、餐廳名稱或菜單網址');
+        return;
+      }
+      runGoogleMenuSearch(q);
+    }
+
+    function setLoadingStep(step) {
+      const s1 = document.getElementById('loadStep1');
+      const s2 = document.getElementById('loadStep2');
+      const s3 = document.getElementById('loadStep3');
+      const activeCls = 'p-2.5 rounded-xl bg-brandLight text-brand border border-brand/30';
+      const doneCls = 'p-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
+      const idleCls = 'p-2.5 rounded-xl bg-gray-100 text-gray-400 border border-gray-200';
+      s1.className = step === 1 ? activeCls : doneCls;
+      s2.className = step === 2 ? activeCls : (step > 2 ? doneCls : idleCls);
+      s3.className = step === 3 ? activeCls : idleCls;
+    }
+
+    async function runGoogleMenuSearch(query) {
+      // Check if query matches a preloaded restaurant address or name
+      const normalized = query.replace(/台/g, '臺').replace(/\s+/g, '');
+      const localMatch = PRELOADED_RESTAURANTS.find(r =>
+        normalized.includes(r.name.replace(/\s+/g, '')) ||
+        (r.address && normalized.includes(r.address.replace(/臺/g, '臺').replace(/南柳里/g, '').slice(-6)))
+      );
+      if (localMatch) {
+        selectRestaurant(localMatch.id);
+        showToast(`已從亞大周邊收錄快速開啟「${localMatch.name}」完整菜單！`);
+        return;
+      }
+
+      const inputType = detectInputType(query);
+      document.getElementById('analysisContent').classList.add('hidden');
+      document.getElementById('analysisLoadingState').classList.remove('hidden');
+      document.getElementById('loadingTitle').textContent =
+        inputType === 'address' ? `正在定位地址「${query}」...` : `正在搜尋「${query}」的菜單...`;
+      setLoadingStep(1);
+
+      const stepTimer1 = setTimeout(() => setLoadingStep(2), 1400);
+      const stepTimer2 = setTimeout(() => setLoadingStep(3), 3000);
+
+      const systemPrompt = `你是「Taste ID 味覺身分證」的專業台灣飲食與過敏原分析師。
+使用者會輸入「街道地址」、「餐廳名稱」或「菜單網址」。請使用 Google 搜尋完成以下步驟：
+1. 若使用者輸入的是「地址」（例如：台中市霧峰區林森路762號），請先透過 Google 搜尋反查該地址對應的真實餐廳／飲料店名稱；若輸入的是網址，請識別該網址對應的店家。
+2. 抓取菜單與嚴格核對價格來源：
+   - 請優先搜尋該店家的「官方網站價目表」、「Google 地圖店內菜單照片」、「Facebook 粉專最新菜單」或「你訂/iCHEF 店內價」。
+   - 若網路上只能找到 Uber Eats 或 Foodpanda 的外送菜單，請明確標記 priceSource 為 "delivery"，並在 priceSourceLabel 寫明「Uber Eats 外送價」或「Foodpanda 外送價」。
+   - 列出 8~14 道代表性餐點（附餐點分類 cat）。
+3. 針對每道菜逐一分析：
+   - spice (0-4整數): 0=不辣, 1=微辣(泡菜咖哩), 2=小辣(辛拉麵), 3=中辣(火雞麵), 4=大辣(麻辣鍋大辣)
+   - sweet (0-3整數): 0=無糖/一般鹹食, 1=微糖, 2=半糖, 3=全糖/高糖甜點飲料
+   - allergens (陣列): 僅限使用 ["shellfish","peanut","nuts","fish","milk","egg","sesame","gluten","soy","mango","sulfite"]。
+   - note (繁體中文簡短說明成分與隱藏醬料)
+
+請只回傳合法 JSON：
+{
+  "name": "餐廳完整名稱",
+  "address": "餐廳完整地址",
+  "categoryLabel": "料理類型",
+  "rating": "4.5",
+  "priceSource": "official 或 delivery 或 estimated",
+  "priceSourceLabel": "例如：官網店內原價 / Uber Eats 外送價",
+  "estimatedMarkupPercent": 0 或 20,
+  "priceAnalysisNote": "簡短說明價格來源與是否含外送價差",
+  "dishes": [
+    { "cat": "主餐", "name": "菜名", "price": 120, "spice": 1, "sweet": 0, "allergens": ["soy"], "note": "成分說明" }
+  ]
+}`;
+
+      const userPromptText = inputType === 'address'
+        ? `使用者直接輸入了地址：「${query}」。請先透過 Google 搜尋找出這個地址上的真實店家名稱，優先抓取店內原價／官網菜單（若僅有 Uber Eats 或 Foodpanda 外送價請誠實標註為 delivery），並分析每道菜的過敏原、辣度與甜度。`
+        : inputType === 'url'
+          ? `使用者輸入了網址：「${query}」。請透過 Google 搜尋讀取該網站的店家資訊與菜單，判斷價格屬於店內原價還是外送平台價，並分析每道菜的過敏原、辣度與甜度。`
+          : `請透過 Google 搜尋找出「${query}」的菜單，優先抓取官網或店內原價（若來自 Uber Eats／Foodpanda 請誠實標註為 delivery），並分析每道菜的過敏原、辣度與甜度。`;
+
+      try {
+        const result = await fetchGeminiWithRetry({
+          contents: [{ parts: [{ text: userPromptText }] }],
+          tools: [{ google_search: {} }],
+          systemInstruction: { parts: [{ text: systemPrompt }] }
+        });
+
+        const candidate = result.candidates?.[0];
+        const rawText = candidate?.content?.parts?.[0]?.text || '';
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('無法解析菜單 JSON');
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (!parsed.dishes || parsed.dishes.length === 0) throw new Error('查無菜單項目');
+
+        const groundingMetadata = candidate?.groundingMetadata;
+        let sources = [];
+        if (groundingMetadata?.groundingAttributions) {
+          sources = groundingMetadata.groundingAttributions
+            .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+            .filter(s => s.uri && s.title);
+        } else if (groundingMetadata?.groundingChunks) {
+          sources = groundingMetadata.groundingChunks
+            .map(c => ({ uri: c.web?.uri, title: c.web?.title }))
+            .filter(s => s.uri && s.title);
+        }
+
+        const deliveryUrls = sources.filter(s => /ubereats|foodpanda/i.test(s.uri || s.title || ''));
+        let detectedPriceSource = parsed.priceSource || 'estimated';
+        let detectedPriceLabel = parsed.priceSourceLabel || '';
+        if (detectedPriceSource !== 'official' && deliveryUrls.length > 0 && deliveryUrls.length >= sources.length / 2) {
+          detectedPriceSource = 'delivery';
+          if (!detectedPriceLabel) {
+            const isUber = deliveryUrls.some(s => /ubereats/i.test(s.uri || s.title || ''));
+            detectedPriceLabel = isUber ? 'Uber Eats 外送價' : 'Foodpanda 外送價';
+          }
+        }
+
+        if (detectedPriceSource === 'delivery' && parsed.estimatedMarkupPercent >= 10 && parsed.estimatedMarkupPercent <= 35) {
+          deliveryDiscountRate = Math.round(parsed.estimatedMarkupPercent / 5) * 5 / 100;
+        } else {
+          deliveryDiscountRate = 0.2;
+        }
+
+        activeRestaurant = {
+          id: 'google-' + Date.now(),
+          name: parsed.name || query,
+          address: parsed.address || (inputType === 'address' ? query : '透過 Google 搜尋取得'),
+          categoryLabel: parsed.categoryLabel || 'Google 搜尋店家',
+          rating: parsed.rating || '',
+          source: inputType === 'address' ? '地址反查・網站自動抓菜單' : 'Google 搜尋即時抓菜單',
+          priceSource: detectedPriceSource,
+          priceSourceLabel: detectedPriceLabel || (detectedPriceSource === 'official' ? '官網／店內原價' : detectedPriceSource === 'delivery' ? '外送平台價' : '網路公開菜單價'),
+          priceAnalysisNote: parsed.priceAnalysisNote || '',
+          dishes: parsed.dishes
+        };
+        activeGroundingSources = sources.slice(0, 4);
+        activeStatusFilter = 'all';
+        activeDishCategory = 'all';
+        showEstimatedInStorePrice = false;
+        updateFilterTabStyles();
+        renderMenuAnalysis();
+        updateGoogleMapEmbed(`${activeRestaurant.name} ${activeRestaurant.address || ''}`);
+        showToast(`已從「${activeRestaurant.name}」抓取 ${activeRestaurant.dishes.length} 道菜單並完成價格與過敏分析！`);
+      } catch (err) {
+        showToast('搜尋抓取失敗，請稍後再試或改用「手動貼菜單」功能');
+      } finally {
+        clearTimeout(stepTimer1);
+        clearTimeout(stepTimer2);
+        document.getElementById('analysisLoadingState').classList.add('hidden');
+        document.getElementById('analysisContent').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 10. MODALS (Staff Card, Allergen Guide, Manual Paste Menu)
+    // =========================================================================
+    function openStaffCardModal() {
+      const spice = SPICE_LEVELS[userProfile.spiceMax];
+      const sweet = SWEET_LEVELS[userProfile.sweetMax];
+      const algList = userProfile.allergens.map(id => ALLERGENS.find(a => a.id === id)).filter(Boolean);
+
+      document.getElementById('staffCardBody').innerHTML = `
+        <div class="p-4 rounded-2xl ${algList.length ? 'bg-red-50 border-2 border-red-400' : 'bg-emerald-50 border border-emerald-200'}">
+          <div class="text-xs font-bold ${algList.length ? 'text-red-700' : 'text-emerald-700'} mb-1.5">
+            ${algList.length ? '⚠️ 嚴格過敏原（請勿加入以下食材與醬料）' : '✓ 目前無特殊食物過敏原'}
+          </div>
+          ${algList.length ? `
+            <div class="flex flex-wrap gap-1.5">
+              ${algList.map(a => `<span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-sm font-black">${a.icon} ${a.name}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-cream border border-warmBorder">
+            <div class="text-[11px] font-bold text-gray-500">辣度承受上限</div>
+            <div class="text-base font-black text-gray-900 mt-0.5">${spice.icon} ${spice.short}</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">約：${spice.ref}</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-cream border border-warmBorder">
+            <div class="text-[11px] font-bold text-gray-500">甜度偏好上限</div>
+            <div class="text-base font-black text-gray-900 mt-0.5">${sweet.icon} ${sweet.short}</div>
+            <div class="text-[11px] text-gray-500 mt-0.5">約：${sweet.ref}</div>
+          </div>
+        </div>
+        ${userProfile.stomachSensitive ? `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+            <i class="fa-solid fa-shield-heart mr-1"></i> 腸胃較敏感，辣油與刺激醬料請盡量另外放或減量，謝謝！
+          </div>
+        ` : ''}
+      `;
+      document.getElementById('staffCardModal').classList.remove('hidden');
+    }
+
+    function copyStaffNote() {
+      const spice = SPICE_LEVELS[userProfile.spiceMax];
+      const sweet = SWEET_LEVELS[userProfile.sweetMax];
+      const algNames = userProfile.allergens.map(id => ALLERGENS.find(a => a.id === id)?.name).filter(Boolean);
+      const note = `【Taste ID 點餐備註】${algNames.length ? `對「${algNames.join('、')}」過敏，請勿添加相關食材或醬料；` : ''}辣度上限：${spice.short}（約${spice.ref}）；甜度上限：${sweet.short}${userProfile.stomachSensitive ? '；腸胃較敏感請減辣' : ''}，謝謝！`;
+      const ta = document.createElement('textarea');
+      ta.value = note;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已複製點餐／外送備註文字！');
+    }
+
+    function openAllergenGuideModal() {
+      document.getElementById('allergenGuideContent').innerHTML = ALLERGENS.map(a => `
+        <div class="p-3.5 rounded-2xl border border-warmBorder bg-cream/40 flex gap-3 items-start">
+          <div class="text-2xl leading-none pt-0.5">${a.icon}</div>
+          <div class="space-y-1 text-xs">
+            <div class="font-black text-gray-900 text-sm">${a.name}</div>
+            <div class="text-gray-700"><strong class="text-brand">常藏於：</strong>${a.hidden}</div>
+            <div class="text-gray-500"><strong>常見反應：</strong>${a.reaction}</div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('allergenGuideModal').classList.remove('hidden');
+    }
+
+    function openPasteMenuModal() {
+      document.getElementById('pasteMenuModal').classList.remove('hidden');
+    }
+
+    async function submitPastedMenu() {
+      const restName = document.getElementById('pasteRestName').value.trim() || '自訂餐廳菜單';
+      const menuText = document.getElementById('pasteMenuText').value.trim();
+      if (!menuText) {
+        showToast('請先貼上菜單內容');
+        return;
+      }
+      closeModal('pasteMenuModal');
+      document.getElementById('analysisContent').classList.add('hidden');
+      document.getElementById('analysisLoadingState').classList.remove('hidden');
+      document.getElementById('loadingTitle').textContent = `正在分析「${restName}」的菜單...`;
+      setLoadingStep(3);
+
+      try {
+        const result = await fetchGeminiWithRetry({
+          contents: [{ parts: [{ text: `請分析以下「${restName}」的菜單並回傳 JSON（格式為 {"name":"店名","dishes":[{"cat":"分類","name":"菜名","price":價格數字,"spice":0-4,"sweet":0-3,"allergens":["shellfish","peanut","nuts","fish","milk","egg","sesame","gluten","soy","mango","sulfite"],"note":"成分與隱藏過敏原說明"}]}）：\n${menuText}` }] }]
+        });
+        const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Parse error');
+        const parsed = JSON.parse(jsonMatch[0]);
+
+        activeRestaurant = {
+          id: 'pasted-' + Date.now(),
+          name: parsed.name || restName,
+          address: '手動輸入菜單分析',
+          categoryLabel: '自訂菜單',
+          rating: '',
+          source: 'AI 菜單解析',
+          priceSource: 'estimated',
+          priceSourceLabel: '手動輸入菜單價',
+          priceAnalysisNote: '依你手動貼上的菜單金額統計，若貼上的是外送平台菜單請留意店內原價可能更便宜。',
+          dishes: parsed.dishes || []
+        };
+        activeGroundingSources = [];
+        activeStatusFilter = 'all';
+        activeDishCategory = 'all';
+        showEstimatedInStorePrice = false;
+        updateFilterTabStyles();
+        renderMenuAnalysis();
+        showToast(`已完成「${activeRestaurant.name}」菜單分析！`);
+      } catch (e) {
+        showToast('菜單解析失敗，請確認格式後再試');
+      } finally {
+        document.getElementById('analysisLoadingState').classList.add('hidden');
+        document.getElementById('analysisContent').classList.remove('hidden');
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold shadow-lg flex items-center gap-2 animate-fade-up';
+      el.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =========================================================================
+    // 11. INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
